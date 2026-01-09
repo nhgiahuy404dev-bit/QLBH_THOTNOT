@@ -1,0 +1,108 @@
+﻿@model QLBH_THOTNOT.Models.DanhGium
+
+@{
+    ViewData["Title"] = "Đánh giá sản phẩm";
+    var sanPhamId = (int?)ViewData["SanPhamId"];
+    var sanPhamName = ViewData["SanPhamName"] as string;
+
+    // Hàm tạo HTML cho ngôi sao (tương tự Index)
+    string GenerateStarRatingHtml(int rating, int currentDiem)
+    {
+        var stars = new System.Text.StringBuilder();
+        for (int i = 1; i <= 5; i++)
+        {
+            var isChecked = i == currentDiem ? "checked" : "";
+            var colorClass = i <= currentDiem ? "text-yellow-500" : "text-gray-300";
+
+            // Input radio ẩn
+            stars.Append($"<input type=\"radio\" id=\"star{i}\" name=\"Diem\" value=\"{i}\" {isChecked} class=\"hidden\" required>");
+
+            // Label (Ngôi sao)
+            stars.Append($"<label for=\"star{i}\" class=\"cursor-pointer {colorClass} hover:text-yellow-400 transition duration-150\">");
+            stars.Append("<svg xmlns=\"http://www.w3.org/2000/svg\" class=\"h-8 w-8\" viewBox=\"0 0 20 20\" fill=\"currentColor\"><path d=\"M9.049 2.927c.3-.921 1.691-.921 1.99 0l3.05 9.45a1 1 0 01-.861 1.341H6.86a1 1 0 01-.861-1.341l3.05-9.45z\" /></svg>");
+            stars.Append("</label>");
+        }
+        return stars.ToString();
+    }
+}
+
+<div class="max-w-3xl mx-auto p-4 md:p-8 bg-white rounded-xl shadow-2xl">
+    <h1 class="text-3xl font-extrabold text-gray-900 mb-6 border-b pb-3">Gửi đánh giá của bạn</h1>
+
+    <div class="mb-6 p-4 bg-blue-50 rounded-lg border border-blue-200">
+        <p class="text-lg font-semibold text-blue-800">Sản phẩm đang đánh giá:</p>
+        <p class="text-xl font-bold text-gray-900 mt-1">@sanPhamName</p>
+    </div>
+
+    <form asp-action="Create" method="post" class="space-y-6">
+        <div asp-validation-summary="ModelOnly" class="text-red-600 font-medium p-3 bg-red-50 border border-red-300 rounded-lg"></div>
+
+        <input type="hidden" asp-for="SanPhamId" value="@sanPhamId" />
+
+        <!-- Phần chọn điểm (Sao) -->
+        <div>
+            <label class="block text-lg font-medium text-gray-700 mb-2">1. Chọn điểm của bạn <span class="text-red-500">*</span></label>
+            <div class="flex flex-row-reverse justify-center md:justify-start space-x-1 space-x-reverse" id="ratingStars">
+                <!-- Hiển thị các ngôi sao -->
+                @Html.Raw(GenerateStarRatingHtml(5, Model.Diem))
+            </div>
+            <span asp-validation-for="Diem" class="text-sm text-red-500 mt-1 block"></span>
+        </div>
+
+        <!-- Phần Bình luận -->
+        <div>
+            <label asp-for="BinhLuan" class="block text-lg font-medium text-gray-700 mb-2">2. Bình luận của bạn (Tùy chọn)</label>
+            <textarea asp-for="BinhLuan" rows="4" class="mt-1 block w-full border border-gray-300 rounded-md shadow-sm p-3 focus:ring-blue-500 focus:border-blue-500 resize-none" placeholder="Hãy chia sẻ cảm nhận của bạn về sản phẩm này..."></textarea>
+            <span asp-validation-for="BinhLuan" class="text-sm text-red-500 mt-1 block"></span>
+        </div>
+
+        <!-- Nút Gửi -->
+        <div class="flex justify-end pt-4 border-t mt-6">
+            <a asp-action="Index" class="bg-gray-200 text-gray-700 hover:bg-gray-300 font-semibold py-2 px-4 rounded-lg shadow-md transition duration-150 mr-4">
+                Quay lại
+            </a>
+            <button type="submit" class="bg-yellow-500 text-white hover:bg-yellow-600 font-semibold py-2 px-6 rounded-lg shadow-lg transition duration-150 transform hover:scale-[1.01]">
+                Gửi Đánh Giá
+            </button>
+        </div>
+    </form>
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+
+    <script>
+        // JavaScript để xử lý tương tác click ngôi sao
+        document.addEventListener('DOMContentLoaded', function () {
+            const ratingContainer = document.getElementById('ratingStars');
+            if (ratingContainer) {
+                // Lắng nghe sự kiện change trên các input radio
+                ratingContainer.addEventListener('change', function (event) {
+                    if (event.target.name === 'Diem') {
+                        const selectedValue = parseInt(event.target.value);
+
+                        // Lặp qua tất cả labels để cập nhật màu sắc
+                        const labels = ratingContainer.querySelectorAll('label');
+                        labels.forEach(label => {
+                            const starId = label.getAttribute('for');
+                            const input = document.getElementById(starId);
+                            const starValue = parseInt(input.value);
+
+                            if (starValue <= selectedValue) {
+                                // Ngôi sao đã chọn hoặc nhỏ hơn phải là màu vàng
+                                label.classList.remove('text-gray-300');
+                                label.classList.add('text-yellow-500');
+                            } else {
+                                // Ngôi sao lớn hơn phải là màu xám
+                                label.classList.remove('text-yellow-500');
+                                label.classList.add('text-gray-300');
+                            }
+                        });
+                    }
+                });
+            }
+        });
+    </script>
+}

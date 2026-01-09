@@ -1,0 +1,246 @@
+﻿@model List<QLBH_THOTNOT.Controllers.DonHangController.DonHangIndexViewModel>
+@{
+    ViewData["Title"] = "Quản Lý Đơn Hàng";
+    var isAdmin = User.IsInRole("Admin");
+    var currentStatus = ViewData["CurrentStatus"] as string;
+    var currentSort = ViewData["CurrentSort"] as string;
+
+    // Đổi Layout thành Admin Layout
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+
+    // Tính toán số liệu thống kê nhanh (Giữ nguyên)
+    var totalOrders = Model.Count;
+    var pendingOrders = Model.Count(x => x.TrangThai == "Chờ xác nhận");
+    var totalRevenue = Model.Where(x => x.TrangThai != "Hủy").Sum(x => x.TongTien);
+    var shippingOrders = Model.Count(x => x.TrangThai == "Đang giao");
+}
+
+<link rel="stylesheet" href="~/css/DonHang_IndexvaDetail.css" />
+
+<div class="container mt-4 mb-5">
+    <div class="row g-4">
+    </div>
+</div>
+
+<div class="container">
+    <div class="lux-table-container">
+        <div class="lux-table-header flex-wrap">
+            <div class="lux-title mb-3 mb-md-0">
+                <i class="fas fa-list-ul"></i>
+                <span>Danh Sách Đơn Hàng</span>
+            </div>
+
+            <div class="d-flex align-items-center gap-2 flex-wrap">
+                <form method="get" asp-action="QuanLy" class="d-flex gap-2 flex-wrap">
+                    @* Code này cần trỏ đến Action QuanLy *@
+                    @{
+                        var statuses = new[] { "All", "Chờ xác nhận", "Đã xác nhận", "Đang giao", "Hoàn thành", "Hủy" };
+                    }
+                    @foreach (var s in statuses)
+                    {
+                        var label = s == "All" ? "Tất cả" : s;
+                        var isActive = (string.IsNullOrEmpty(currentStatus) && s == "All") || currentStatus == s;
+
+                        var style = isActive
+                        ? "background-color: var(--lux-black); color: white; border: none;"
+                        : "background-color: white; color: #666; border: 1px solid #eee;";
+
+                        <button type="submit" name="status" value="@s" class="btn btn-sm rounded-pill px-3 fw-bold shadow-sm" style="@style">
+                            @label
+                        </button>
+                    }
+                </form>
+            </div>
+        </div>
+
+        @if (Model.Count == 0)
+        {
+        }
+        else
+        {
+            <div class="table-responsive">
+                <table class="lux-table">
+                    <thead>
+                        <tr>
+                            <th class="ps-4">Mã Đơn</th>
+                            <th>Ngày Đặt</th>
+                            <th>Khách Hàng</th>
+                            <th class="text-center">Số Lượng</th>
+                            <th class="text-end">Tổng Tiền</th>
+                            <th class="text-center">Trạng Thái</th>
+                            <th class="text-center">Thao Tác</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var dh in Model)
+                        {
+                            <tr>
+                                <td class="ps-4">
+                                    <span class="lux-order-id">#@dh.MaDonHang</span>
+                                </td>
+                                <td>
+                                    <div class="fw-bold text-dark">@dh.NgayDat.ToString("dd/MM/yyyy")</div>
+                                    <small class="text-muted">@dh.NgayDat.ToString("HH:mm")</small>
+                                </td>
+                                <td>
+                                    <div class="d-flex align-items-center">
+                                        <div class="lux-user-avatar">
+                                            <i class="fas fa-user-circle"></i>
+                                        </div>
+                                        <div>
+                                            <div class="fw-bold text-dark">@dh.TenNguoiNhan</div>
+                                            <small class="text-muted">@dh.SoDienThoai</small>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td class="text-center">
+                                    <span class="fw-bold text-secondary">@dh.SoLuongSanPham</span> <small class="text-muted">sp</small>
+                                </td>
+                                <td class="text-end">
+                                    <div class="lux-price">@string.Format("{0:N0}", dh.TongTien)₫</div>
+                                </td>
+                                <td class="text-center">
+                                    @if (isAdmin)
+                                    {
+                                        if (dh.TrangThai == "Hủy")
+                                        {
+                                            <span class="lux-badge" style="background-color: #e74c3c; color: white;">Đã Hủy</span>
+                                        }
+                                        else
+                                        {
+                                            <select class="lux-select trangthai-select"
+                                                    style="background-color: @GetStatusBg(dh.TrangThai);"
+                                                    data-id="@dh.Id">
+                                                <option value="Chờ xác nhận" class="text-dark" selected="@(dh.TrangThai == "Chờ xác nhận")">Chờ xác nhận</option>
+                                                <option value="Đã xác nhận" class="text-dark" selected="@(dh.TrangThai == "Đã xác nhận")">Đã xác nhận</option>
+                                                <option value="Đang giao" class="text-dark" selected="@(dh.TrangThai == "Đang giao")">Đang giao</option>
+                                                <option value="Hoàn thành" class="text-dark" selected="@(dh.TrangThai == "Hoàn thành")">Hoàn thành</option>
+                                                <option value="Hủy" class="text-dark" selected="@(dh.TrangThai == "Hủy")">Hủy</option>
+                                            </select>
+                                        }
+                                    }
+                                    else
+                                    {
+                                        <span class="lux-badge" style="background-color: @GetStatusBg(dh.TrangThai); color: white;">
+                                            @dh.TrangThai
+                                        </span>
+                                    }
+                                </td>
+                                <td class="text-center">
+                                    <div class="d-flex justify-content-center gap-2">
+                                        <a asp-action="QuanLyChiTiet" asp-route-id="@dh.Id" class="lux-btn-icon lux-btn-view" title="Xem chi tiết">
+                                            <i class="fas fa-eye"></i>
+                                        </a>
+
+                                        @if (!isAdmin && dh.TrangThai == "Chờ xác nhận")
+                                        {
+                                            <form asp-action="HuyDonHang" method="post" onsubmit="return confirm('Hủy đơn hàng này?');">
+                                                <input type="hidden" name="id" value="@dh.Id" />
+                                                <button type="submit" class="lux-btn-icon lux-btn-cancel" title="Hủy đơn">
+                                                    <i class="fas fa-times"></i>
+                                                </button>
+                                            </form>
+                                        }
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </div>
+</div>
+
+@Html.AntiForgeryToken()
+
+@functions {
+    string GetStatusBg(string status)
+    {
+        return status switch
+        {
+            "Chờ xác nhận" => "#f1c40f", // Vàng
+            "Đã xác nhận" => "#3498db",  // Xanh dương
+            "Đang giao" => "#2980b9",    // Xanh đậm
+            "Hoàn thành" => "#27ae60",   // Xanh lá
+            "Hủy" => "#e74c3c",          // Đỏ
+            _ => "#95a5a6"               // Xám
+        };
+    }
+}
+
+@section Scripts {
+    @if (isAdmin)
+    {
+        <link rel="stylesheet" type="text/css" href="https://cdn.jsdelivr.net/npm/toastify-js/src/toastify.min.css">
+        <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/toastify-js"></script>
+
+        <script>
+            document.addEventListener('DOMContentLoaded', () => {
+                // *** 1. LẤY ANTI-FORGERY TOKEN TỪ INPUT HIDDEN ***
+                const tokenElement = document.querySelector('input[name="__RequestVerificationToken"]');
+                const token = tokenElement ? tokenElement.value : '';
+
+                const getColor = (status) => {
+                    switch(status) {
+                        case 'Chờ xác nhận': return '#f1c40f';
+                        case 'Đã xác nhận': return '#3498db';
+                        case 'Đang giao': return '#2980b9';
+                        case 'Hoàn thành': return '#27ae60';
+                        case 'Hủy': return '#e74c3c';
+                        default: return '#95a5a5';
+                    }
+                };
+
+                document.querySelectorAll('.trangthai-select').forEach(select => {
+                    // Lưu lại giá trị cũ để rollback nếu lỗi
+                    const originalValue = select.value;
+
+                    select.addEventListener('change', function () {
+                        const id = this.dataset.id;
+                        const newStatus = this.value;
+                        const self = this;
+
+                        self.style.opacity = '0.5';
+                        self.disabled = true;
+
+                        const params = new URLSearchParams();
+                        params.append('id', id);
+                        params.append('trangThai', newStatus);
+
+                        fetch('/DonHang/CapNhatTrangThai', {
+                            method: 'POST',
+                            headers: {
+                                'Content-Type': 'application/x-www-form-urlencoded',
+                                // *** 2. GỬI TOKEN QUA HEADER ***
+                                'RequestVerificationToken': token
+                            },
+                            body: params.toString()
+                        })
+                        .then(r => r.json())
+                        .then(res => {
+                            self.style.opacity = '1';
+                            self.disabled = false;
+
+                            if (res.success) {
+                                const newColor = getColor(newStatus);
+                                self.style.backgroundColor = newColor;
+                                Toastify({ text: "✨ " + res.message, duration: 3000, style: { background: "#27ae60" } }).showToast();
+                            } else {
+                                // Nếu lỗi, quay lại trạng thái cũ
+                                self.value = originalValue;
+                                Toastify({ text: "❌ " + res.message, duration: 5000, style: { background: "#e74c3c" } }).showToast();
+                            }
+                        })
+                        .catch(err => {
+                            self.value = originalValue;
+                            self.style.opacity = '1';
+                            self.disabled = false;
+                            alert('Lỗi kết nối server hoặc thiếu token bảo mật!');
+                        });
+                    });
+                });
+            });
+        </script>
+    }
+}

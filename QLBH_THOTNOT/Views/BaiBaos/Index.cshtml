@@ -1,0 +1,185 @@
+﻿@model IEnumerable<QLBH_THOTNOT.Models.BaiBao>
+@using Microsoft.AspNetCore.Authorization
+@inject IAuthorizationService AuthorizationService
+
+@{
+    ViewData["Title"] = "Thế Giới Đồng Hồ - An Giang Food";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+
+    // Lấy 5 bài mới nhất cho Sidebar
+    var newArticles = Model.OrderByDescending(b => b.NgayDang).Take(5).ToList();
+}
+
+<!-- Link CSS riêng -->
+<link rel="stylesheet" href="~/css/BaiBao_Index.css" />
+
+<div class="blog-header-bg py-5 mb-5">
+    <div class="container text-center">
+        <h1 class="display-4 fw-bold text-white font-playfair animate__animated animate__fadeInDown">Thế Giới Thời Gian</h1>
+        <p class="lead text-white-50 animate__animated animate__fadeInUp">Cập nhật xu hướng, kiến thức và những câu chuyện đẳng cấp.</p>
+    </div>
+</div>
+
+<div class="container my-5">
+    <!-- Nút Admin (Chỉ hiện khi là Admin) -->
+    @if (User.IsInRole("Admin"))
+    {
+        <div class="d-flex justify-content-end mb-4">
+            <a asp-action="Create" class="btn btn-gold shadow-sm rounded-pill px-4 fw-bold">
+                <i class="fas fa-pen-nib me-2"></i> Viết Bài Mới
+            </a>
+        </div>
+    }
+
+    <div class="row g-5">
+        <!-- === CỘT TRÁI: DANH SÁCH BÀI VIẾT === -->
+        <div class="col-lg-8">
+            <div class="d-flex flex-column gap-5">
+                @foreach (var item in Model)
+                {
+                    <article class="blog-card shadow-sm border-0 rounded-4 overflow-hidden bg-white">
+                        <div class="row g-0 h-100">
+                            <div class="col-md-5 overflow-hidden position-relative">
+                                <a href="@Url.Action("Details", new { id = item.Id })" class="d-block h-100 img-zoom-wrapper">
+                                    <img src="@(string.IsNullOrEmpty(item.UrlHinhAnh) ? "/images/default-news.jpg" : $"/images/BaiBao/{item.UrlHinhAnh}")"
+                                         class="img-fluid w-100 h-100 object-fit-cover transition-transform"
+                                         alt="@item.TieuDe"
+                                         loading="lazy"
+                                         onerror="this.src='/images/default.png'">
+                                </a>
+                                <div class="date-badge position-absolute top-0 start-0 m-3 bg-white shadow-sm rounded-3 text-center p-2">
+                                    <span class="d-block fw-bold fs-4 text-dark lh-1">@item.NgayDang.Day</span>
+                                    <small class="text-uppercase text-muted" style="font-size: 0.7rem;">Thg @item.NgayDang.Month</small>
+                                </div>
+                            </div>
+                            <div class="col-md-7">
+                                <div class="card-body p-4 d-flex flex-column h-100">
+                                    <div class="mb-2">
+                                        <span class="badge bg-light text-gold border border-gold fw-normal rounded-pill px-3">Tin tức</span>
+                                    </div>
+                                    <h3 class="card-title font-playfair fw-bold mb-3">
+                                        <a href="@Url.Action("Details", new { id = item.Id })" class="text-dark text-decoration-none hover-gold">
+                                            @item.TieuDe
+                                        </a>
+                                        @if (User.IsInRole("Admin"))
+                                        {
+                                            <div class="dropdown">
+                                                <button class="btn btn-light btn-sm rounded-circle" type="button" data-bs-toggle="dropdown">
+                                                    <i class="fas fa-ellipsis-v text-muted"></i>
+                                                </button>
+                                                <ul class="dropdown-menu dropdown-menu-end border-0 shadow">
+                                                    <li><a class="dropdown-item" asp-action="Edit" asp-route-id="@item.Id"><i class="fas fa-edit text-warning me-2"></i>Sửa</a></li>
+                                                    <li><hr class="dropdown-divider"></li>
+                                                    <li><a class="dropdown-item text-danger" asp-action="Delete" asp-route-id="@item.Id"><i class="fas fa-trash me-2"></i>Xóa</a></li>
+                                                </ul>
+                                            </div>
+                                        }
+
+                                    </h3>
+                                    <p class="card-text text-muted line-clamp-3 mb-4 flex-grow-1">
+                                        @{
+                                            // 1. Lấy nội dung gốc, xử lý null
+                                            string rawContent = item.NoiDung ?? "";
+
+                                            // 2. Xóa thẻ HTML để lấy văn bản thuần
+                                            string plainText = System.Text.RegularExpressions.Regex.Replace(rawContent, "<.*?>", string.Empty);
+
+                                            // 3. Cắt chuỗi an toàn (Kiểm tra độ dài trước khi cắt)
+                                            string summary = plainText.Length > 150 ? plainText.Substring(0, 150) : plainText;
+                                        }
+
+                                        @Html.Raw(summary)...
+                                    </p>
+                                    <div class="d-flex justify-content-between align-items-center mt-auto pt-3 border-top border-light">
+                                        <a href="@Url.Action("Details", new { id = item.Id })" class="btn-link-gold fw-bold text-decoration-none text-uppercase small">
+                                            Đọc tiếp <i class="fas fa-arrow-right ms-1"></i>
+                                        </a>
+
+                                        @if (User.IsInRole("Admin"))
+                                        {
+                                            <div class="dropdown">
+                                                <button class="btn btn-light btn-sm rounded-circle" type="button" data-bs-toggle="dropdown">
+                                                    <i class="fas fa-ellipsis-v text-muted"></i>
+                                                </button>
+                                                <ul class="dropdown-menu dropdown-menu-end border-0 shadow">
+                                                    <li><a class="dropdown-item" asp-action="Edit" asp-route-id="@item.Id"><i class="fas fa-edit text-warning me-2"></i>Sửa</a></li>
+                                                    <li><hr class="dropdown-divider"></li>
+                                                    <li><a class="dropdown-item text-danger" asp-action="Delete" asp-route-id="@item.Id"><i class="fas fa-trash me-2"></i>Xóa</a></li>
+                                                </ul>
+                                            </div>
+                                        }
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </article>
+                }
+            </div>
+
+            <!-- Pagination (Nếu cần) -->
+            <div class="mt-5 text-center">
+                <button class="btn btn-outline-dark rounded-pill px-5 py-2">Xem thêm bài viết</button>
+            </div>
+        </div>
+
+        <!-- === CỘT PHẢI: SIDEBAR === -->
+        <div class="col-lg-4">
+            <div class="sidebar-widget bg-white p-4 rounded-4 shadow-sm mb-4 border border-light">
+                <h5 class="font-playfair fw-bold mb-4 position-relative pb-2 border-bottom border-gold d-inline-block">Tìm Kiếm</h5>
+
+                <form method="get" action="@Url.Action("Index")" class="position-relative">
+
+                    <input type="text"
+                           name="search"
+                           value="@ViewData["CurrentFilter"]"
+                           class="form-control rounded-pill ps-4 py-2 bg-light border-0"
+                           placeholder="Nhập từ khóa...">
+
+                    <button class="btn position-absolute top-50 end-0 translate-middle-y me-2 text-muted rounded-circle" type="submit">
+                        <i class="fas fa-search"></i>
+                    </button>
+                </form>
+
+
+                <!-- Recent Posts Widget -->
+                <div class="sidebar-widget bg-white p-4 rounded-4 shadow-sm mb-4 border border-light">
+                    <h5 class="font-playfair fw-bold mb-4 position-relative pb-2 border-bottom border-gold d-inline-block">Bài Viết Mới</h5>
+
+                    <div class="d-flex flex-column gap-3">
+                        @foreach (var newItem in newArticles)
+                        {
+                            <a href="@Url.Action("Details", new { id = newItem.Id })" class="recent-post-item d-flex gap-3 text-decoration-none group">
+                                <div class="flex-shrink-0 rounded-3 overflow-hidden position-relative" style="width: 80px; height: 80px;">
+                                    <img src="@(string.IsNullOrEmpty(newItem.UrlHinhAnh) ? "/images/default-news.jpg" : $"/images/BaiBao/{newItem.UrlHinhAnh}")"
+                                         class="w-100 h-100 object-fit-cover transition-img"
+                                         alt="@newItem.TieuDe"
+                                         onerror="this.src='/images/default.png'">
+                                </div>
+                                <div class="flex-grow-1">
+                                    <h6 class="text-dark fw-bold mb-1 line-clamp-2 group-hover-gold" style="font-size: 0.95rem;">@newItem.TieuDe</h6>
+                                    <small class="text-muted" style="font-size: 0.75rem;">
+                                        <i class="far fa-clock me-1 text-gold"></i> @newItem.NgayDang.ToString("dd/MM/yyyy")
+                                    </small>
+                                </div>
+                            </a>
+                        }
+                    </div>
+                </div>
+
+                <!-- Newsletter Widget -->
+                <div class="sidebar-widget bg-dark text-white p-4 rounded-4 shadow-sm text-center position-relative overflow-hidden">
+                    <div class="position-absolute top-0 start-0 w-100 h-100 opacity-25"
+                         style="background: url('https://images.unsplash.com/photo-1524592094714-0f0654e20314?auto=format&fit=crop&w=500&q=60') center/cover;"></div>
+                    <div class="position-relative z-1">
+                        <i class="far fa-envelope-open fa-2x text-gold mb-3"></i>
+                        <h5 class="font-playfair fw-bold mb-2">Đăng Ký Nhận Tin</h5>
+                        <p class="small text-white-50 mb-3">Nhận thông tin về các mẫu đồng hồ mới nhất.</p>
+                        <input type="email" class="form-control form-control-sm rounded-pill mb-2 text-center" placeholder="Email của bạn...">
+                        <button class="btn btn-gold btn-sm w-100 rounded-pill fw-bold">Đăng Ký Ngay</button>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,143 @@
+﻿@model QLBH_THOTNOT.Models.CheckoutViewModel
+@{
+    ViewData["Title"] = "Thanh toán an toàn";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<link rel="stylesheet" href="~/css/Checkout.css" />
+
+<div class="container py-5">
+    <div class="text-center mb-5">
+        <h2 class="fw-bold text-uppercase" style="letter-spacing: 2px;">Xác Nhận Thanh Toán</h2>
+        <div style="width: 60px; height: 3px; background: var(--lux-gold); margin: 10px auto;"></div>
+    </div>
+
+    @if (TempData["Error"] != null)
+    {
+        <div class="alert alert-danger text-center shadow-sm border-0 rounded-3 mb-4">
+            <i class="fas fa-exclamation-circle me-2"></i> @TempData["Error"]
+        </div>
+    }
+
+    <form asp-action="Checkout" method="post" id="checkoutForm">
+        @Html.AntiForgeryToken()
+        <input type="hidden" asp-for="GioHang.Id" />
+
+        <div class="row g-5">
+            <div class="col-lg-7">
+                <div class="lux-card">
+                    <div class="lux-header">
+                        <i class="fas fa-map-marker-alt me-2"></i> Thông tin giao hàng
+                    </div>
+                    <div class="p-4 p-md-5">
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <div class="form-floating">
+                                    <input asp-for="HoTen" class="form-control" placeholder="Họ tên" />
+                                    <label asp-for="HoTen">Họ và tên người nhận</label>
+                                    <span asp-validation-for="HoTen" class="text-danger small"></span>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="form-floating">
+                                    <input asp-for="SoDienThoai" class="form-control" placeholder="SĐT" />
+                                    <label asp-for="SoDienThoai">Số điện thoại</label>
+                                    <span asp-validation-for="SoDienThoai" class="text-danger small"></span>
+                                </div>
+                            </div>
+                            <div class="col-12">
+                                <div class="form-floating">
+                                    <textarea asp-for="DiaChi" class="form-control" style="height: 100px" placeholder="Địa chỉ"></textarea>
+                                    <label asp-for="DiaChi">Địa chỉ nhận hàng chi tiết</label>
+                                    <span asp-validation-for="DiaChi" class="text-danger small"></span>
+                                </div>
+                            </div>
+                            <div class="col-12">
+                                <div class="form-floating">
+                                    <select asp-for="PhuongThucGiaoHang" class="form-select">
+                                        <option value="">-- Chọn phương thức --</option>
+                                        <option value="Giao hàng nhanh (GHN)">Giao hàng nhanh (35k)</option>
+                                        <option value="Giao hàng tiết kiệm (GHTK)">Giao hàng tiết kiệm (25k)</option>
+                                        <option value="Hỏa tốc">Hỏa tốc (Nội thành)</option>
+                                    </select>
+                                    <label asp-for="PhuongThucGiaoHang">Đơn vị vận chuyển</label>
+                                    <span asp-validation-for="PhuongThucGiaoHang" class="text-danger small"></span>
+                                </div>
+                            </div>
+                            <div class="col-12">
+                                <div class="form-floating">
+                                    <textarea asp-for="GhiChu" class="form-control" style="height: 80px" placeholder="Ghi chú"></textarea>
+                                    <label asp-for="GhiChu">Ghi chú cho Shop (nếu có)</label>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mt-4 text-muted small text-center">
+                    <i class="fas fa-shield-alt text-success me-1"></i> Thông tin của bạn được bảo mật tuyệt đối theo tiêu chuẩn SSL.
+                </div>
+            </div>
+
+            <div class="col-lg-5">
+                <div class="lux-card position-sticky" style="top: 100px;">
+                    <div class="lux-header">
+                        <i class="fas fa-shopping-bag me-2"></i> Đơn hàng của bạn
+                    </div>
+                    <div class="p-4">
+                        <div class="order-list mb-4" style="max-height: 300px; overflow-y: auto;">
+                            @foreach (var item in Model.GioHang.Items)
+                            {
+                                <div class="order-summary-item">
+                                    <div class="me-3 position-relative">
+                                        <img src="@GetProductImageUrl(item.UrlHinhAnh)" class="order-img" />
+                                        <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-secondary">
+                                            @item.SoLuong
+                                        </span>
+                                    </div>
+                                    <div class="flex-grow-1">
+                                        <h6 class="mb-0 text-dark fw-bold" style="font-size: 0.95rem;">@item.TenSanPham</h6>
+                                        <small class="text-muted">Phân loại: Chính hãng</small>
+                                    </div>
+                                    <div class="text-end fw-bold text-dark">
+                                        @string.Format("{0:N0}₫", item.GiaTaiThoiDiem * item.SoLuong)
+                                    </div>
+                                </div>
+                            }
+                        </div>
+
+                        <div class="lux-total-box">
+                            <div class="d-flex justify-content-between mb-2">
+                                <span class="text-muted">Tạm tính</span>
+                                <span class="fw-bold">@string.Format("{0:N0}₫", Model.GioHang.TongTien)</span>
+                            </div>
+                            <div class="d-flex justify-content-between mb-3 border-bottom pb-3">
+                                <span class="text-muted">Phí vận chuyển</span>
+                                <span class="text-success fw-bold">Liên hệ sau</span>
+                            </div>
+                            <div class="d-flex justify-content-between align-items-center">
+                                <span class="fs-5 fw-bold text-dark">Tổng cộng</span>
+                                <span class="fs-3 fw-bold" style="color: #c0392b;">@string.Format("{0:N0}₫", Model.GioHang.TongTien)</span>
+                            </div>
+                        </div>
+
+                        <button type="submit" class="btn btn-lux-primary w-100 py-3 mt-4 rounded-pill fs-5 shadow">
+                            ĐẶT HÀNG NGAY <i class="fas fa-arrow-right ms-2"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </form>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
+@functions {
+    string GetProductImageUrl(string url)
+    {
+        if (string.IsNullOrEmpty(url)) return "/images/default.png";
+        return url.Contains(".") ? (url.StartsWith("/images") ? url : "/images/SanPham/" + url) : "/images/default.png";
+    }
+}

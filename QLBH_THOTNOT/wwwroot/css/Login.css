@@ -1,0 +1,185 @@
+﻿/* Login Page Styling */
+.login-container {
+    min-height: 100vh; /* Full viewport height */
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background-color: #f8f9fa; /* Light gray background */
+    padding: 20px 0;
+    font-family: 'Roboto', sans-serif; /* Match _Layout.cshtml */
+}
+
+.login-row {
+    max-width: 1200px; /* Max width for larger screens */
+    width: 100%;
+    margin: 0 auto;
+    background-color: #ffffff; /* White background for row */
+    border-radius: 15px; /* Softer border radius */
+    box-shadow: 0 8px 30px rgba(0, 0, 0, 0.15); /* Deeper shadow for luxury */
+    overflow: hidden;
+}
+
+.login-image {
+    background-image: url('~/images/login-bg.jpg'); /* Your image file */
+    background-size: cover;
+    background-position: center;
+    position: relative;
+    height: 100%;
+    min-height: 600px; /* Taller for elegance */
+    border-radius: 15px 0 0 15px; /* Rounded left corners */
+}
+
+    /* Overlay for image to add luxury effect */
+    .login-image::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0, 0, 0, 0.3); /* Subtle dark overlay */
+        border-radius: 15px 0 0 15px;
+    }
+
+.login-form {
+    padding: 40px; /* More padding for spacious feel */
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    background-color: #ffffff;
+    border-radius: 0 15px 15px 0; /* Rounded right corners */
+}
+
+.card {
+    border: none; /* Remove default card border */
+    background: transparent; /* Transparent to blend with .login-form */
+}
+
+.card-header {
+    background-color: transparent; /* No background for header */
+    border-bottom: 2px solid #d4af37; /* Gold underline */
+    padding: 0 0 15px 0;
+    text-align: center;
+}
+
+    .card-header h3 {
+        margin: 0;
+        font-size: 2rem; /* Larger for prominence */
+        font-weight: 700;
+        color: #000000; /* Black for elegance */
+        text-transform: uppercase; /* Uppercase for luxury */
+    }
+
+.card-body {
+    padding: 20px 0;
+}
+
+.input-group {
+    border: 1px solid #d4af37; /* Gold border */
+    border-radius: 8px;
+    overflow: hidden;
+    transition: box-shadow 0.3s ease;
+}
+
+    .input-group:hover {
+        box-shadow: 0 0 10px rgba(212, 175, 55, 0.3); /* Glow effect on hover */
+    }
+
+.input-group-text {
+    background-color: #f8f9fa; /* Light gray */
+    border: none;
+    color: #d4af37; /* Gold icon */
+    font-size: 1.2rem;
+    padding: 12px;
+}
+
+.form-control {
+    border: none;
+    border-radius: 0;
+    padding: 12px;
+    font-size: 1rem;
+    color: #333333;
+    background-color: #f8f9fa; /* Light gray input background */
+}
+
+    .form-control:focus {
+        box-shadow: none;
+        background-color: #ffffff; /* White on focus */
+    }
+
+    .form-control::placeholder {
+        color: #666666; /* Subtle placeholder */
+    }
+
+.text-danger1 {
+    font-size: 0.85rem;
+    margin-top: 5px;
+}
+
+.btn-primary {
+    background-color: #d4af37; /* Gold */
+    border: none;
+    padding: 12px;
+    font-size: 1.1rem;
+    font-weight: 500;
+    border-radius: 8px;
+    transition: all 0.3s ease;
+    text-transform: uppercase;
+}
+
+    .btn-primary:hover {
+        background-color: #b8972e; /* Darker gold */
+        transform: translateY(-2px); /* Lift effect */
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+    }
+
+.text-primary {
+    color: #d4af37 !important; /* Gold for links */
+    font-weight: 500;
+    transition: color 0.3s ease;
+}
+
+    .text-primary:hover {
+        color: #b8972e !important; /* Darker gold on hover */
+    }
+
+/* Responsive */
+@media (max-width: 768px) {
+    .login-row {
+        flex-direction: column;
+        border-radius: 15px;
+    }
+
+    .login-image {
+        height: 250px; /* Smaller height on mobile */
+        border-radius: 15px 15px 0 0; /* Rounded top corners */
+    }
+
+        .login-image::before {
+            border-radius: 15px 15px 0 0;
+        }
+
+    .login-form {
+        padding: 20px;
+        border-radius: 0 0 15px 15px; /* Rounded bottom corners */
+    }
+
+    .card-header h3 {
+        font-size: 1.6rem;
+    }
+}
+
+@media (max-width: 576px) {
+    .login-form {
+        padding: 15px;
+    }
+
+    .card-header h3 {
+        font-size: 1.4rem;
+    }
+
+    .btn-primary {
+        font-size: 1rem;
+        padding: 10px;
+    }
+}

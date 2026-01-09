@@ -1,0 +1,379 @@
+﻿@{
+    ViewData["Title"] = "An Giang Food - Tinh Hoa Đất An Giang";
+    var bestSellers = ViewBag.BestSellers as List<QLBH_THOTNOT.Models.SanPham>;
+    var newProducts = ViewBag.NewProducts as List<QLBH_THOTNOT.Models.SanPham>;
+    var videos = ViewBag.Videos as List<QLBH_THOTNOT.Models.Video>;
+}
+
+<!-- Toast Thông Báo (Để hiện khi thêm giỏ hàng) -->
+<div class="position-fixed bottom-0 end-0 p-3" style="z-index: 1100;">
+    <div id="cartToast" class="toast align-items-center text-white bg-success border-0 shadow-lg" role="alert">
+        <div class="d-flex">
+            <div class="toast-body fw-semibold">
+                <i class="fas fa-check-circle me-2"></i> <span id="toastMessage">Thao tác thành công!</span>
+            </div>
+            <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"></button>
+        </div>
+    </div>
+</div>
+
+<!-- 1. HERO BANNER (Full Màn Hình) -->
+<div id="heroCarousel" class="carousel slide carousel-fade" data-bs-ride="carousel" data-bs-interval="5000">
+    <div class="carousel-inner">
+        <div class="carousel-item active">
+            <div class="overlay"></div>
+            <!-- Ảnh Banner 1 -->
+            <img src="~/images/banner/banner1.png" class="d-block w-100 hero-img" alt="Luxury Watch 1">
+            <div class="carousel-caption d-none d-md-block">
+                <h2 class="animate__animated animate__fadeInDown">Hương Vị An Giang</h2>
+                <p class="animate__animated animate__fadeInUp">Đặc sản Đường Thốt Nốt nguyên chất từ vùng đất An Giang huyền bí.</p>
+                <a href="/SanPhams" class="btn btn-gold animate__animated animate__fadeInUp">Mua Ngay</a>
+            </div>
+        </div>
+        <div class="carousel-item">
+            <div class="overlay"></div>
+            <!-- Ảnh Banner 2 -->
+            <img src="~/images/banner/banner2.png" class="d-block w-100 hero-img" alt="Specialty 2">
+            <div class="carousel-caption d-none d-md-block">
+                <h2 class="animate__animated animate__fadeInDown">Quà Tặng Thiên Nhiên</h2>
+                <p class="animate__animated animate__fadeInUp">Mang tinh túy từ những cây thốt nốt trăm tuổi đến gia đình bạn.</p>
+                <a href="/SanPhams" class="btn btn-gold animate__animated animate__fadeInUp">Khám Phá</a>
+            </div>
+        </div>
+    </div>
+    <button class="carousel-control-prev" type="button" data-bs-target="#heroCarousel" data-bs-slide="prev"><span class="carousel-control-prev-icon"></span></button>
+    <button class="carousel-control-next" type="button" data-bs-target="#heroCarousel" data-bs-slide="next"><span class="carousel-control-next-icon"></span></button>
+</div>
+
+<!-- 2. CAM KẾT CHẤT LƯỢNG (4 Khung Dịch Vụ) -->
+<section class="service-section py-5">
+    <div class="container">
+        <div class="row g-4">
+            <!-- Cam kết 1 -->
+            <div class="col-md-3 col-6">
+                <div class="service-box text-center p-4 rounded-4 hover-lift">
+                    <div class="icon-wrapper mb-3 mx-auto">
+                        <i class="fas fa-leaf fa-2x text-gold"></i>
+                    </div>
+                    <h6 class="fw-bold text-uppercase">100% Tự Nhiên</h6>
+                    <p class="text-muted small mb-0">Nguyên liệu sạch từ gốc</p>
+                </div>
+            </div>
+            <!-- Cam kết 2 -->
+            <div class="col-md-3 col-6">
+                <div class="service-box text-center p-4 rounded-4 hover-lift">
+                    <div class="icon-wrapper mb-3 mx-auto">
+                        <i class="fas fa-shipping-fast fa-2x text-gold"></i>
+                    </div>
+                    <h6 class="fw-bold text-uppercase">Giao Hàng Nhanh</h6>
+                    <p class="text-muted small mb-0">Ship toàn quốc hỏa tốc</p>
+                </div>
+            </div>
+            <!-- Cam kết 3 -->
+            <div class="col-md-3 col-6">
+                <div class="service-box text-center p-4 rounded-4 hover-lift">
+                    <div class="icon-wrapper mb-3 mx-auto">
+                        <i class="fas fa-medal fa-2x text-gold"></i>
+                    </div>
+                    <h6 class="fw-bold text-uppercase">Chuẩn OCOP</h6>
+                    <p class="text-muted small mb-0">Chất lượng được chứng nhận</p>
+                </div>
+            </div>
+            <!-- Cam kết 4 -->
+            <div class="col-md-3 col-6">
+                <div class="service-box text-center p-4 rounded-4 hover-lift">
+                    <div class="icon-wrapper mb-3 mx-auto">
+                        <i class="fas fa-heart fa-2x text-gold"></i>
+                    </div>
+                    <h6 class="fw-bold text-uppercase">Hương Vị Gốc</h6>
+                    <p class="text-muted small mb-0">Đậm đà tình quê</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Brands Section Removed -->
+<!-- 7. BÀI VIẾT & TIN TỨC (Giao diện Bất Đối Xứng) -->
+<section class="stories-section py-5">
+    <div class="container">
+        <div class="text-center mb-5">
+            <h5 class="text-gold text-uppercase letter-spacing-2">Kiến Thức</h5>
+            <h2 class="section-title">Câu Chuyện Thốt Nốt</h2>
+        </div>
+
+        <div class="row g-4">
+            <!-- Bài viết mới nhất (Khung lớn bên trái) -->
+            <div class="col-lg-6">
+                @if (ViewBag.LatestArticle != null)
+                {
+                    var latest = ViewBag.LatestArticle;
+                    <div class="card border-0 h-100 story-card big-story rounded-4 overflow-hidden">
+                        <div class="img-wrapper h-100 position-relative">
+                            <img src="~/images/BaiBao/@latest.UrlHinhAnh" class="w-100 h-100 object-fit-cover transition-img" alt="@latest.TieuDe">
+                            <div class="overlay-gradient d-flex flex-column justify-content-end p-4">
+                                <span class="badge bg-gold text-white mb-2 w-auto align-self-start rounded-pill px-3">Mới nhất</span>
+                                <h3 class="text-white font-playfair fw-bold mb-2">@latest.TieuDe</h3>
+                                <p class="text-white-50 line-clamp-2 mb-3">@latest.NoiDung</p>
+                                <a href="/BaiBaos/Details/@latest.Id" class="btn btn-outline-light rounded-pill w-auto align-self-start btn-sm px-4">Đọc Tiếp</a>
+                            </div>
+                        </div>
+                    </div>
+                }
+            </div>
+
+            <!-- Danh sách bài viết cũ hơn (Bên phải) -->
+            <div class="col-lg-6">
+                <div class="d-flex flex-column gap-4 h-100">
+                    @if (ViewBag.OlderArticles != null)
+                    {
+                        foreach (var article in ViewBag.OlderArticles)
+                        {
+                            <div class="card border-0 shadow-sm story-card small-story rounded-4 overflow-hidden p-3 d-flex flex-row align-items-center h-100">
+                                <div class="flex-shrink-0 rounded-3 overflow-hidden" style="width: 140px; height: 100px;">
+                                    <img src="~/images/BaiBao/@article.UrlHinhAnh" class="w-100 h-100 object-fit-cover transition-img" alt="@article.TieuDe">
+                                </div>
+                                <div class="flex-grow-1 ms-3">
+                                    <div class="text-muted small mb-1"><i class="far fa-calendar-alt text-gold me-1"></i> @article.NgayDang.ToString("dd/MM/yyyy")</div>
+                                    <h6 class="fw-bold mb-2 line-clamp-2">
+                                        <a href="/BaiBaos/Details/@article.Id" class="text-dark text-decoration-none hover-gold">@article.TieuDe</a>
+                                    </h6>
+                                    <a href="/BaiBaos/Details/@article.Id" class="text-gold small fw-bold text-decoration-none">Xem chi tiết <i class="fas fa-long-arrow-alt-right"></i></a>
+                                </div>
+                            </div>
+                        }
+                    }
+                </div>
+            </div>
+        </div>
+
+        <div class="text-center mt-5">
+            <a href="/BaiBaos" class="btn btn-outline-dark rounded-pill px-5">Xem Tất Cả Bài Viết</a>
+        </div>
+    </div>
+</section>
+<!-- 4. BẢNG XẾP HẠNG BEST SELLERS (Top 1, 2, 3) -->
+<section class="ranking-section py-5">
+    <div class="container">
+        <div class="text-center mb-5">
+            <h5 class="text-gold text-uppercase letter-spacing-2">Xu Hướng</h5>
+            <h2 class="section-title">Bảng Xếp Hạng Bán Chạy</h2>
+        </div>
+
+        <div class="row g-4 justify-content-center">
+            @if (bestSellers != null && bestSellers.Count > 0)
+            {
+                int rank = 1;
+                foreach (var item in bestSellers.Take(4)) // Lấy top 4
+                {
+                    <div class="col-md-6 col-lg-3">
+                        <div class="ranking-card h-100 position-relative product-card" onclick="window.location.href='/SanPhams/Details/@item.Id'">
+                            <!-- Rank Badge (Huy chương số thứ tự) -->
+                            <div class="rank-badge rank-@rank">
+                                <span>#@rank</span>
+                            </div>
+
+                            <div class="card-img-top text-center p-3 bg-light rounded-top-4">
+                                <img src="@GetProductImageUrl(item.UrlHinhAnh)" class="product-image skeleton" alt="@item.Ten" style="height: 220px; object-fit: cover;">
+                            </div>
+
+                            <div class="card-body p-3 text-center bg-white rounded-bottom-4 shadow-sm">
+                                <h6 class="fw-bold text-truncate mb-2" title="@item.Ten">@item.Ten</h6>
+                                <div class="price-wrapper mb-3">
+                                    <span class="text-gold fw-bold fs-5">@string.Format("{0:N0}", item.GiaGiam ?? item.Gia)₫</span>
+                                </div>
+                                <button class="btn btn-dark w-100 rounded-pill btn-sm" onclick="event.stopPropagation(); addToCart(@item.Id)">
+                                    <i class="fas fa-shopping-cart me-1"></i> Mua Ngay
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    rank++;
+                }
+            }
+        </div>
+        <div class="text-center mt-4">
+            <a href="/SanPhams?sort=best_selling" class="btn btn-outline-dark px-5 rounded-pill">Xem Toàn Bộ Bảng Xếp Hạng</a>
+        </div>
+    </div>
+</section>
+
+<!-- 5. SẢN PHẨM MỚI -->
+<section class="products-section py-5 bg-light-luxury">
+    <div class="container">
+        <div class="d-flex justify-content-between align-items-end mb-5">
+            <div>
+                <h5 class="text-gold text-uppercase letter-spacing-2">Mới Nhất</h5>
+                <h2 class="section-title text-start m-0">Bộ Sưu Tập Mới</h2>
+            </div>
+            <a href="/SanPhams?sort=newest" class="btn-link-gold">Xem tất cả <i class="fas fa-arrow-right"></i></a>
+        </div>
+
+        <div class="row g-4">
+            @foreach (var product in newProducts.Take(4))
+            {
+                <div class="col-6 col-md-3">
+                    @await Html.PartialAsync("_ProductCardHome", product)
+                </div>
+            }
+        </div>
+    </div>
+</section>
+
+<!-- 6. VIDEO GALLERY (Rạp Chiếu Phim & Playlist) -->
+<section class="video-gallery-section py-5 bg-dark text-white">
+    <div class="container">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h2 class="section-title text-white border-white m-0">Văn Hóa & Ẩm Thực</h2>
+            <a href="#" class="text-gold text-decoration-none">Xem tất cả video <i class="fas fa-arrow-right"></i></a>
+        </div>
+
+        <div class="row g-0 video-container shadow-lg rounded-4 overflow-hidden">
+            <!-- Main Player (Màn hình lớn bên trái) -->
+            <div class="col-lg-8 bg-black position-relative">
+                <div class="ratio ratio-16x9 h-100">
+                    <iframe id="mainVideoPlayer" src="@(videos != null && videos.Any() ? videos[0].UrlYouTube : "")" allowfullscreen></iframe>
+                </div>
+            </div>
+
+            <!-- Playlist (Danh sách bên phải) -->
+            <div class="col-lg-4 bg-secondary-dark">
+                <div class="playlist-header p-3 border-bottom border-secondary">
+                    <h5 class="m-0"><i class="fas fa-play-circle me-2 text-gold"></i> Danh sách phát</h5>
+                </div>
+                <div class="playlist-body p-0 custom-scrollbar" style="height: 400px; overflow-y: auto;">
+                    @if (videos != null)
+                    {
+                        @for (int i = 0; i < videos.Count; i++)
+                        {
+                            var v = videos[i];
+                            <div class="playlist-item p-3 d-flex gap-3 align-items-center cursor-pointer border-bottom border-secondary @(i == 0 ? "active" : "")"
+                                 onclick="changeVideo(this, '@v.UrlYouTube')">
+                                <div class="video-thumb position-relative rounded-3 overflow-hidden flex-shrink-0" style="width: 100px; height: 60px;">
+                                    <!-- Tạo ảnh thumb từ YouTube ID -->
+                                    @{
+                                        var videoId = v.UrlYouTube.Split('/').Last();
+                                        var thumbUrl = $"https://img.youtube.com/vi/{videoId}/mqdefault.jpg";
+                                    }
+                                    <img src="@thumbUrl" class="w-100 h-100 object-fit-cover opacity-75" alt="Thumb">
+                                    <div class="play-icon-overlay"><i class="fas fa-play text-white small"></i></div>
+                                </div>
+                                <div class="video-info">
+                                    <h6 class="video-title mb-1 text-truncate-2 small text-white">@v.TieuDe</h6>
+                                    <small class="text-white-50"><i class="far fa-clock me-1"></i>Xem ngay</small>
+                                </div>
+                            </div>
+                        }
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+<section class="showroom-section py-5 bg-dark text-white position-relative overflow-hidden">
+    <!-- Background mờ -->
+    <div class="position-absolute top-0 start-0 w-100 h-100 opacity-10"
+         style="background: url('/images/showroom-bg.jpg') center/cover fixed;"></div>
+
+    <div class="container position-relative z-2">
+        <div class="row align-items-center g-5">
+            <!-- Thông tin liên hệ -->
+            <div class="col-lg-5">
+                <h5 class="text-gold text-uppercase letter-spacing-2 mb-3">Ghé Thăm Chúng Tôi</h5>
+                <h2 class="font-playfair display-5 fw-bold mb-4">Cửa Hàng <br>An Giang Food</h2>
+                <p class="text-white-50 mb-5">Ghé thăm cửa hàng trực tiếp để thưởng thức hương vị thốt nốt tươi ngon nhất ngay tại lò.</p>
+
+                <div class="d-flex flex-column gap-4">
+                    <div class="d-flex align-items-start gap-3">
+                        <div class="icon-box bg-gold text-white rounded-circle d-flex align-items-center justify-content-center flex-shrink-0" style="width: 50px; height: 50px;">
+                            <i class="fas fa-map-marker-alt fa-lg"></i>
+                        </div>
+                        <div>
+                            <h5 class="fw-bold mb-1">Địa Chỉ</h5>
+                            <p class="text-white-50 mb-0">Tịnh Biên, An Giang</p>
+                        </div>
+                    </div>
+
+                    <div class="d-flex align-items-start gap-3">
+                        <div class="icon-box bg-gold text-white rounded-circle d-flex align-items-center justify-content-center flex-shrink-0" style="width: 50px; height: 50px;">
+                            <i class="fas fa-phone-alt fa-lg"></i>
+                        </div>
+                        <div>
+                            <h5 class="fw-bold mb-1">Hotline</h5>
+                            <p class="text-white-50 mb-0">1900 9999 - 0909 123 456</p>
+                        </div>
+                    </div>
+
+                    <div class="d-flex align-items-start gap-3">
+                        <div class="icon-box bg-gold text-white rounded-circle d-flex align-items-center justify-content-center flex-shrink-0" style="width: 50px; height: 50px;">
+                            <i class="far fa-clock fa-lg"></i>
+                        </div>
+                        <div>
+                            <h5 class="fw-bold mb-1">Giờ Mở Cửa</h5>
+                            <p class="text-white-50 mb-0">08:30 - 21:30 (Tất cả các ngày trong tuần)</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Google Map (Khung nổi) -->
+            <div class="col-lg-7">
+                <div class="map-frame p-2 bg-white rounded-4 shadow-lg position-relative">
+                    <!-- Hiệu ứng viền vàng -->
+                    <div class="position-absolute top-0 start-0 w-100 h-100 border border-gold rounded-4" style="transform: translate(15px, 15px); z-index: -1;"></div>
+
+                    <div class="ratio ratio-16x9 rounded-3 overflow-hidden">
+                        <!-- Thay link src bằng link embed Google Map thật của bạn -->
+                        <iframe src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3919.4246763247433!2d106.68784041480072!3d10.778751992319814!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x31752f385570472f%3A0x1787491df0ed8d6a!2sIndependence%20Palace!5e0!3m2!1sen!2s!4v1625648921000!5m2!1sen!2s"
+                                style="border:0;" allowfullscreen="" loading="lazy"></iframe>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+@functions {
+    string GetProductImageUrl(string url)
+    {
+        if (string.IsNullOrEmpty(url)) return "/images/default.png";
+        if (url.StartsWith("/images/SanPham/")) return url;
+        if (url.Contains(".")) return "/images/SanPham/" + url;
+        return "/images/default.png";
+    }
+}
+
+@section Scripts {
+    <script>
+        // Đổi video khi click vào danh sách
+        function changeVideo(element, url) {
+            document.getElementById('mainVideoPlayer').src = url;
+            document.querySelectorAll('.playlist-item').forEach(el => el.classList.remove('active'));
+            element.classList.add('active');
+        }
+
+        // Hiển thị thông báo Toast
+        $(document).ready(function() {
+            @if (TempData["Success"] != null)
+            {
+                    <text>
+                    $('#toastMessage').text(@Html.Raw(Json.Serialize(TempData["Success"])));
+                    new bootstrap.Toast(document.getElementById('cartToast')).show();
+                    </text>
+            }
+        });
+
+        // Thêm giỏ hàng
+        function addToCart(id, quantity = 1) {
+            $.ajax({
+                url: '/SanPhams/AddToCart', type: 'POST', contentType: 'application/json',
+                data: JSON.stringify({ SanPhamId: id, Quantity: quantity }),
+                headers: { 'X-CSRF-TOKEN': $('input[name="__RequestVerificationToken"]').val() },
+                success: function(res) {
+                    $('#toastMessage').text('Đã thêm vào giỏ hàng!');
+                    new bootstrap.Toast(document.getElementById('cartToast')).show();
+                },
+                error: function(err) { if(err.status === 401) window.location.href = '/Account/Login'; else alert('Lỗi!'); }
+            });
+        }
+    </script>
+}

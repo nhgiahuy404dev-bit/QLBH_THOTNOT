@@ -1,0 +1,499 @@
+﻿@model QLBH_THOTNOT.Models.SanPham
+@using Microsoft.AspNetCore.Authorization
+@inject IAuthorizationService AuthorizationService
+
+@{
+    ViewData["Title"] = Model.Ten + " - Chi Tiết Tuyệt Tác";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+
+    // Lấy dữ liệu từ Controller
+    var reviews = ViewData["Reviews"] as List<QLBH_THOTNOT.Models.DanhGium> ?? new List<QLBH_THOTNOT.Models.DanhGium>();
+    var canReview = ViewData["CanReview"] != null && (bool)ViewData["CanReview"];
+    var isFavorite = ViewData["IsFavorite"] != null && (bool)ViewData["IsFavorite"];
+
+    // Tính toán sao trung bình
+    var avgRating = reviews.Any() ? Math.Round(reviews.Average(r => r.Diem), 1) : 0.0;
+    var totalReviews = reviews.Count;
+
+    // Tính % giảm giá
+    var phanTramGiam = 0m;
+    if (Model.GiaGiam.HasValue && Model.Gia > 0)
+    {
+        phanTramGiam = Math.Round((Model.Gia - Model.GiaGiam.Value) / Model.Gia * 100m);
+    }
+
+    // Xác định người dùng hiện tại đã đánh giá chưa và lấy đánh giá đó
+    var currentUserId = User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value;
+    var currentReview = reviews.FirstOrDefault(r => r.TaiKhoanId == currentUserId);
+    var hasReviewed = currentReview != null;
+}
+
+<link rel="stylesheet" href="~/css/SanPham_Details.css" />
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css">
+
+@* Toast Thông Báo *@
+<div class="position-fixed bottom-0 end-0 p-3" style="z-index: 1100;">
+    @* Thêm class bg-success để JS có thể toggle thành bg-danger nếu là lỗi *@
+    <div id="actionToast" class="toast align-items-center text-white bg-success border-0 shadow-lg" role="alert">
+        <div class="d-flex">
+            <div class="toast-body fw-semibold">
+                <i class="fas fa-check-circle me-2"></i> <span id="toastMessage">Thao tác thành công!</span>
+            </div>
+            <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"></button>
+        </div>
+    </div>
+</div>
+
+<div class="container my-5 pd-wrapper">
+    <nav aria-label="breadcrumb" class="mb-4">
+        <ol class="breadcrumb pd-breadcrumb">
+            <li class="breadcrumb-item"><a href="/">Trang chủ</a></li>
+            <li class="breadcrumb-item"><a href="/SanPhams">Sản phẩm</a></li>
+            <li class="breadcrumb-item active" aria-current="page">@Model.ThuongHieu?.Ten</li>
+        </ol>
+    </nav>
+
+    <div class="row g-5">
+        <div class="col-lg-6">
+            <div class="pd-image-wrapper sticky-lg-top" style="top: 100px; z-index: 1;">
+                <div class="pd-main-image-box shadow-sm">
+                    <div class="pd-badges">
+                        @if (Model.LaSanPhamMoi)
+                        {
+                            <span class="badge bg-dark">NEW ARRIVAL</span>
+                        }
+                        @if (Model.LaBanChay)
+                        {
+                            <span class="badge bg-danger">BEST SELLER</span>
+                        }
+                        @if (phanTramGiam > 0)
+                        {
+                            <span class="badge bg-gold text-dark fw-bold">-@phanTramGiam%</span>
+                        }
+                    </div>
+
+                    <img src="@(string.IsNullOrEmpty(Model.UrlHinhAnh) ? "/images/default.png" : (Model.UrlHinhAnh.StartsWith("/") ? Model.UrlHinhAnh : "/images/SanPham/" + Model.UrlHinhAnh))"
+                         alt="@Model.Ten"
+                         class="img-fluid pd-main-img" id="mainProductImage">
+                </div>
+
+                <div class="pd-thumbnails mt-3 d-flex gap-2 justify-content-center">
+                    <div class="pd-thumb active border border-gold">
+                        <img src="@(string.IsNullOrEmpty(Model.UrlHinhAnh) ? "/images/default.png" : (Model.UrlHinhAnh.StartsWith("/") ? Model.UrlHinhAnh : "/images/SanPham/" + Model.UrlHinhAnh))" class="img-fluid">
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-6">
+            <div class="pd-info-box">
+                <h4 class="pd-brand-name text-gold text-uppercase mb-2">@Model.ThuongHieu?.Ten</h4>
+                <h1 class="pd-product-title display-6 fw-bold mb-3">@Model.Ten</h1>
+
+                <div class="d-flex align-items-center gap-3 mb-4 text-muted small">
+                    <div class="pd-rating text-warning">
+                        @for (int i = 1; i <= 5; i++)
+                        {
+                            if (i <= avgRating)
+                            {
+                                <i class="fas fa-star"></i>
+                            }
+                            else if (i - 0.5 <= avgRating)
+                            {
+                                <i class="fas fa-star-half-alt"></i>
+                            }
+                            else
+                            {
+                                <i class="far fa-star text-muted"></i>
+                            }
+                        }
+                        <span class="ms-1 text-dark fw-bold">@avgRating</span>
+                    </div>
+                    <span class="vr"></span>
+                    <a href="#review-section" class="text-muted text-decoration-none">@totalReviews Đánh giá</a>
+                    <span class="vr"></span>
+                    <span>
+                        Trạng thái:
+                        @if (Model.SoLuongTon > 0)
+                        {
+                            <span class="text-success fw-bold">Sẵn hàng (@Model.SoLuongTon)</span>
+                        }
+                        else
+                        {
+                            <span class="text-danger fw-bold">Hết hàng</span>
+                        }
+                    </span>
+                </div>
+
+                <div class="pd-price-box mb-4">
+                    @if (Model.GiaGiam.HasValue)
+                    {
+                        <span class="pd-price-current text-danger fw-bold display-5">@string.Format("{0:N0}", Model.GiaGiam)₫</span>
+                        <span class="pd-price-old text-muted text-decoration-line-through fs-4 ms-3">@string.Format("{0:N0}", Model.Gia)₫</span>
+                    }
+                    else
+                    {
+                        <span class="pd-price-current text-dark fw-bold display-5">@string.Format("{0:N0}", Model.Gia)₫</span>
+                    }
+                </div>
+
+                <div class="pd-description mb-4 text-secondary">
+                    <p>@Model.MoTa</p>
+                </div>
+
+                <div class="pd-actions d-flex flex-column gap-3 mb-5">
+                    @if (Model.SoLuongTon > 0)
+                    {
+                        <div class="d-flex gap-3">
+                            <form id="addToCartForm" asp-action="AddToCart" asp-controller="SanPhams" method="post" class="flex-grow-1">
+                                @Html.AntiForgeryToken()
+                                <input type="hidden" name="SanPhamId" value="@Model.Id" />
+                                <input type="hidden" name="Quantity" value="1" />
+                                <button type="submit" class="btn btn-dark btn-lg w-100 pd-btn-cart shadow-lg">
+                                    <i class="fas fa-shopping-bag me-2"></i> THÊM VÀO GIỎ HÀNG
+                                </button>
+                                <input type="hidden" name="ReturnUrl" value="@Url.Action("Details", "SanPhams", new { id = Model.Id })" />
+                            </form>
+                            <a href="@Url.Action("Create", "LienHes", new { productId = Model.Id })" class="btn btn-dark btn-lg flex-grow-1 pd-btn-cart shadow-lg">
+                                <i class="fas fa-shopping-bag me-2"></i> Liên Hệ Tư Vấn
+                            </a>
+                            <button class="btn btn-outline-secondary btn-lg pd-btn-fav @(isFavorite ? "active" : "")"
+                                    onclick="toggleFavorite(this, @Model.Id)" title="Yêu thích">
+                                <i class="bi @(isFavorite ? "bi-heart-fill text-danger" : "bi-heart")"></i>
+                            </button>
+                        </div>
+                    }
+                    else
+                    {
+                        <button class="btn btn-secondary btn-lg w-100 disabled">HẾT HÀNG</button>
+                    }
+                </div>
+
+                <div class="pd-policy-box bg-light p-4 rounded-4 border border-light">
+                    <div class="row g-3">
+                        <div class="col-6 d-flex align-items-center gap-3">
+                            <i class="fas fa-shield-alt fa-2x text-gold"></i>
+                            <span class="fw-bold text-dark small">Bảo hành 5 năm chính hãng</span>
+                        </div>
+                        <div class="col-6 d-flex align-items-center gap-3">
+                            <i class="fas fa-truck-fast fa-2x text-gold"></i>
+                            <span class="fw-bold text-dark small">Miễn phí vận chuyển toàn quốc</span>
+                        </div>
+                        <div class="col-6 d-flex align-items-center gap-3">
+                            <i class="fas fa-sync-alt fa-2x text-gold"></i>
+                            <span class="fw-bold text-dark small">Đổi trả trong 30 ngày</span>
+                        </div>
+                        <div class="col-6 d-flex align-items-center gap-3">
+                            <i class="fas fa-box-open fa-2x text-gold"></i>
+                            <span class="fw-bold text-dark small">Fullbox, đầy đủ phụ kiện</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row mt-5 pt-5 border-top" id="review-section">
+        <div class="col-12">
+            <h3 class="font-playfair fw-bold mb-4 text-center">Đánh Giá Từ Khách Hàng</h3>
+
+            <div class="row justify-content-center">
+                <div class="col-lg-8">
+
+                    @* === LOGIC HIỂN THỊ FORM HOẶC CHỈNH SỬA === *@
+                    @if (User.Identity.IsAuthenticated)
+                    {
+                        if (hasReviewed)
+                        {
+                            @* TRƯỜNG HỢP 1: ĐÃ CÓ ĐÁNH GIÁ -> HIỂN THỊ FORM CHỈNH SỬA *@
+                            <div class="pd-review-form p-4 bg-light rounded-4 border border-gold mb-4">
+                                <h5 class="mb-3 fw-bold">Chỉnh Sửa Đánh Giá Của Bạn</h5>
+
+                                <form id="editReviewForm_@Model.Id" method="post" asp-action="SubmitReview" asp-controller="SanPhams">
+                                    @Html.AntiForgeryToken()
+                                    <input type="hidden" name="sanPhamId" value="@Model.Id" />
+                                    @* Điểm hiện tại của người dùng *@
+                                    <input type="hidden" name="diem" id="ratingValue" value="@currentReview!.Diem" />
+
+                                    <div class="mb-3">
+                                        <label class="form-label fw-bold">Chọn điểm</label>
+                                        <div class="pd-star-selector d-flex gap-2 fs-3 cursor-pointer" data-initial-rating="@currentReview!.Diem">
+                                            @for (int i = 1; i <= 5; i++)
+                                            {
+                                                <i class="fas fa-star star-input text-warning" data-val="@i"></i>
+                                            }
+                                        </div>
+                                    </div>
+                                    <div class="mb-3">
+                                        <textarea name="binhLuan" id="reviewContent" class="form-control border-0 shadow-sm" rows="4" placeholder="Chia sẻ trải nghiệm của bạn..." required>@currentReview!.BinhLuan</textarea>
+                                    </div>
+
+                                    <button type="submit" class="btn btn-solid-primary px-4 py-2 fw-bold">Cập Nhật Đánh Giá</button>
+                                </form>
+                            </div>
+                        }
+                        else if (canReview)
+                        {
+                            @* TRƯỜNG HỢP 2: ĐỦ ĐIỀU KIỆN VÀ CHƯA ĐÁNH GIÁ -> HIỂN THỊ FORM MỚI *@
+                            <div class="pd-review-form p-4 bg-light rounded-4 border border-gold mb-4">
+                                <h5 class="mb-3 fw-bold">Viết đánh giá của bạn</h5>
+
+                                <form id="newReviewForm_@Model.Id" method="post" asp-action="SubmitReview" asp-controller="SanPhams">
+                                    @Html.AntiForgeryToken()
+                                    <input type="hidden" name="sanPhamId" value="@Model.Id" />
+                                    <input type="hidden" name="diem" id="ratingValue" value="5" /> @* Giá trị mặc định *@
+
+                                    <div class="mb-3">
+                                        <label class="form-label fw-bold">Chọn điểm</label>
+                                        <div class="pd-star-selector d-flex gap-2 fs-3 cursor-pointer" data-initial-rating="5">
+                                            @for (int i = 1; i <= 5; i++)
+                                            {
+                                                <i class="fas fa-star star-input text-warning" data-val="@i"></i>
+                                            }
+                                        </div>
+                                    </div>
+                                    <div class="mb-3">
+                                        <textarea name="binhLuan" id="reviewContent" class="form-control border-0 shadow-sm" rows="4" placeholder="Chia sẻ trải nghiệm của bạn..." required></textarea>
+                                    </div>
+
+                                    <button type="submit" class="btn btn-gold px-4 py-2 fw-bold">Gửi Đánh Giá</button>
+                                </form>
+                            </div>
+                        }
+                        else // !canReview và !hasReviewed
+                        {
+                            @* TRƯỜNG HỢP 3: CHƯA ĐỦ ĐIỀU KIỆN *@
+                            <div class="alert alert-warning border-0 shadow-sm mt-4">
+                                <i class="fas fa-info-circle me-2"></i> Chỉ khách hàng **đã mua sản phẩm** và đơn hàng **HOÀN THÀNH** mới có thể đánh giá.
+                            </div>
+                        }
+                    }
+                    else
+                    {
+                        @* TRƯỜNG HỢP 4: CHƯA ĐĂNG NHẬP *@
+                        <div class="alert alert-secondary border-0 shadow-sm mt-4">
+                            <i class="fas fa-user-circle me-2"></i> Vui lòng <a href="/Account/Login?ReturnUrl=/SanPhams/Details/@Model.Id" class="alert-link fw-bold">Đăng nhập</a> để gửi đánh giá.
+                        </div>
+                    }
+                    @* === HẾT LOGIC HIỂN THỊ FORM HOẶC THÔNG BÁO === *@
+
+
+                    <div class="pd-reviews-list mt-5">
+                        <h5 class="fw-bold mb-4">Tất cả (@totalReviews) Đánh giá</h5>
+
+                        @if (reviews.Any())
+                        {
+                            foreach (var r in reviews.OrderByDescending(r => r.NgayDanhGia)) @* Sắp xếp để đánh giá mới nhất lên đầu *@
+                            {
+                                <div class="pd-review-item p-3 mb-3 bg-white border rounded-3 shadow-sm">
+                                    <div class="d-flex justify-content-between align-items-start mb-2">
+                                        <div class="d-flex align-items-center gap-2">
+                                            <div class="avatar-circle bg-dark text-white fw-bold rounded-circle d-flex align-items-center justify-content-center" style="width: 40px; height: 40px;">
+                                                @(r.TaiKhoan?.TenDangNhap?.FirstOrDefault() ?? 'U')
+                                            </div>
+                                            <div>
+                                                <h6 class="mb-0 fw-bold">@(r.TaiKhoan?.HoTen ?? r.TaiKhoan?.TenDangNhap ?? "Người dùng")</h6>
+                                                <small class="text-muted">@r.NgayDanhGia.ToString("dd/MM/yyyy") @(r.TaiKhoanId == currentUserId ? "(Của bạn)" : "")</small>
+                                            </div>
+                                        </div>
+                                        <div class="text-warning">
+                                            @for (int i = 1; i <= 5; i++)
+                                            {
+                                                if (i <= r.Diem)
+                                                {
+                                                    <i class="fas fa-star"></i>
+                                                }
+                                                else
+                                                {
+                                                    <i class="far fa-star text-muted"></i>
+                                                }
+                                            }
+                                        </div>
+                                    </div>
+                                    <p class="mb-0 text-secondary">@r.BinhLuan</p>
+                                </div>
+                            }
+                        }
+                        else
+                        {
+                            <div class="text-center text-muted py-4 bg-light rounded-3">
+                                <p class="mb-0">Chưa có đánh giá nào. Hãy là người đầu tiên trải nghiệm!</p>
+                            </div>
+                        }
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        // === KHỞI TẠO VÀ GÁN SỰ KIỆN CHO FORM (Dùng cho cả tạo mới và chỉnh sửa) ===
+
+        function updateStars(val) {
+            const ratingValueInput = document.getElementById('ratingValue');
+            const starInputs = document.querySelectorAll('.star-input');
+
+            if (!ratingValueInput || starInputs.length === 0) return;
+
+            ratingValueInput.value = val;
+
+            starInputs.forEach(item => {
+                const itemVal = parseInt(item.getAttribute('data-val'));
+                if (itemVal <= val) {
+                    item.classList.remove('far', 'text-muted');
+                    item.classList.add('fas', 'text-warning');
+                } else {
+                    item.classList.remove('fas', 'text-warning');
+                    item.classList.add('far', 'text-muted');
+                }
+            });
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            const ratingValueInput = document.getElementById('ratingValue');
+            const starInputs = document.querySelectorAll('.star-input');
+            const reviewForm = document.querySelector('.pd-review-form');
+
+            if (ratingValueInput) { // Nếu form đánh giá được render
+
+                // Đọc điểm khởi tạo từ input hidden (có thể là 5 hoặc điểm cũ)
+                const initialRating = parseInt(ratingValueInput.value) || 5;
+                updateStars(initialRating);
+
+                // Gán sự kiện cho SAO
+                starInputs.forEach(s => {
+                    s.addEventListener('click', function() {
+                        updateStars(parseInt(this.getAttribute('data-val')));
+                    });
+
+                    s.addEventListener('mouseover', function() {
+                        const val = parseInt(this.getAttribute('data-val'));
+                        const currentStars = document.querySelectorAll('.star-input');
+                        currentStars.forEach(item => {
+                            const itemVal = parseInt(item.getAttribute('data-val'));
+                            if (itemVal <= val) { item.classList.add('fas', 'text-warning'); item.classList.remove('far', 'text-muted'); }
+                            else { item.classList.add('far', 'text-muted'); item.classList.remove('fas', 'text-warning'); }
+                        });
+                    });
+
+                    s.addEventListener('mouseout', function() {
+                        const currentVal = parseInt(document.getElementById('ratingValue')?.value || 5);
+                        updateStars(currentVal);
+                    });
+                });
+            }
+
+            // Xử lý hiển thị thông báo sau khi tải lại trang (Dùng TempData)
+            @if (TempData["ReviewMessage"] != null)
+            {
+                    <text>
+                        const msg = @Html.Raw(Json.Serialize(TempData["ReviewMessage"]));
+                        showToast(msg, document.getElementById('actionToast').classList.contains('bg-gold-dark') ? false : true); // Assume error if not success color
+                    </text>
+            }
+
+            // === BỔ SUNG LOGIC HIỂN THỊ TEMP DATA SUCCESS CHO GIỎ HÀNG ===
+            @if (TempData["Success"] != null)
+            {
+                    <text>
+                        const msg = @Html.Raw(Json.Serialize(TempData["Success"]));
+                        showToast(msg, false); // Thông báo thành công
+                    </text>
+            }
+            // =============================================================
+
+            @if (TempData["Error"] != null)
+            {
+                    <text>
+                        const msg = @Html.Raw(Json.Serialize(TempData["Error"]));
+                        showToast(msg, true); // Thông báo lỗi
+                    </text>
+            }
+        });
+
+        function showToast(msg, isError = false) {
+            const toastElement = document.getElementById('actionToast');
+            const toastBody = document.getElementById('toastMessage');
+            const iconElement = toastElement.querySelector('i');
+
+            // Đảm bảo toastElement tồn tại
+            if (!toastElement) return;
+
+            toastBody.innerText = msg;
+
+            // Cập nhật màu sắc và icon dựa trên trạng thái lỗi
+            if (isError) {
+                toastElement.classList.remove('bg-gold-dark', 'bg-success');
+                toastElement.classList.add('bg-danger');
+                iconElement.classList.remove('fa-check-circle');
+                iconElement.classList.add('fa-times-circle');
+            } else {
+                 // Thiết lập lại màu thành công (hoặc màu vàng gold mặc định)
+                toastElement.classList.remove('bg-danger');
+                toastElement.classList.add('bg-success'); // Hoặc bg-gold-dark tùy theme của bạn
+                iconElement.classList.remove('fa-times-circle');
+                iconElement.classList.add('fa-check-circle');
+            }
+
+            new bootstrap.Toast(toastElement).show();
+        }
+
+        // === CÁC HÀM AJAX KHÁC (Giữ nguyên) ===
+        function addToCart(id) {
+            const token = document.querySelector('input[name="__RequestVerificationToken"]').value;
+
+            fetch('/SanPhams/AddToCart', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'RequestVerificationToken': token
+                },
+                body: JSON.stringify({ sanPhamId: id, quantity: 1 })
+            })
+            .then(r => {
+                if (!r.ok) {
+                    if (r.status === 401) { window.location.href = '/Account/Login'; }
+                    return r.json().then(data => { throw new Error(data.error || 'Lỗi thêm giỏ hàng.'); });
+                }
+                showToast('Đã thêm sản phẩm vào giỏ hàng! (Tải lại trang để cập nhật)');
+            })
+            .catch(e => {
+                alert(e.message || 'Lỗi thêm giỏ hàng.');
+            });
+        }
+
+        function toggleFavorite(btn, id) {
+            const isFav = btn.classList.contains('active');
+            const url = isFav ? '/SanPhams/RemoveYeuThich' : '/SanPhams/AddYeuThich';
+            const token = document.querySelector('input[name="__RequestVerificationToken"]').value;
+
+            fetch(url, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'RequestVerificationToken': token
+                },
+                body: JSON.stringify({ sanPhamId: id })
+            })
+            .then(r => {
+                if (!r.ok) {
+                    if (r.status === 401) window.location.href = '/Account/Login';
+                    throw new Error('Lỗi thao tác yêu thích.');
+                }
+                return r.json();
+            })
+            .then(data => {
+                showToast(data.message);
+                btn.classList.toggle('active');
+                const icon = btn.querySelector('i');
+                icon.classList.toggle('bi-heart');
+                icon.classList.toggle('bi-heart-fill');
+                icon.classList.toggle('text-danger');
+            })
+            .catch(e => alert(e.message || 'Lỗi yêu thích: Vui lòng đăng nhập!'));
+        }
+
+    </script>
+}

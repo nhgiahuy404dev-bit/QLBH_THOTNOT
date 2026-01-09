@@ -1,0 +1,79 @@
+﻿@using Microsoft.EntityFrameworkCore
+@inject QLBH_THOTNOT.Data.ApplicationDbContext DbContext
+@model IEnumerable<QLBH_THOTNOT.Models.ThuongHieu>
+@{
+    ViewData["Title"] = "Quản Lý Thương Hiệu";
+    Layout = "~/Views/Shared/_AdminLayout.cshtml"; // ÁP DỤNG ADMIN LAYOUT
+}
+
+<div class="container-fluid px-4 py-4">
+
+    <!-- Header -->
+    <div class="d-flex justify-content-between align-items-center my-4">
+        <h2 class="fw-bold text-dark"><i class="fas fa-tags me-2 text-primary"></i>Danh Sách Thương Hiệu</h2>
+        <a asp-action="Create" class="btn btn-primary rounded-pill px-4 shadow-sm fw-bold">
+            <i class="fas fa-plus me-2"></i> Thêm Mới
+        </a>
+    </div>
+
+    <!-- Bảng Dữ liệu -->
+    <div class="card shadow-lg border-0 rounded-4 overflow-hidden">
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="bg-light text-secondary small text-uppercase">
+                        <tr>
+                            <th class="ps-4 py-3" style="width: 10%;">Logo</th>
+                            <th class="py-3" style="width: 25%;">Tên Thương Hiệu</th>
+                            <th class="py-3" style="width: 45%;">Mô Tả</th>
+                            <th class="text-center py-3">Số lượng SP</th>
+                            <th class="text-end pe-4 py-3">Thao tác</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var item in Model)
+                        {
+                            <tr>
+                                <td class="ps-4">
+                                    <img src="@(item.UrlLogo != null ? $"/images/ThuongHieu/{item.UrlLogo}" : "/images/default-logo.png")"
+                                         class="rounded-3 border p-1" style="width: 50px; height: 50px; object-fit: contain;">
+                                </td>
+                                <td><div class="fw-bold text-dark">@item.Ten</div></td>
+                                <td>
+                                    <span class="text-muted small">
+                                        @(string.IsNullOrEmpty(item.MoTa) ? "Chưa có mô tả chi tiết." : item.MoTa.Length > 100 ? item.MoTa.Substring(0, 100) + "..." : item.MoTa)
+                                    </span>
+                                </td>
+                                <td class="text-center">
+                                    @{
+                                        // Đếm số lượng sản phẩm thuộc thương hiệu này
+                                        var productCount = DbContext.SanPhams.Count(s => s.ThuongHieuId == item.Id);
+                                    }
+                                    <span class="badge @(productCount > 0 ? "bg-primary" : "bg-secondary") rounded-pill px-3 py-2">
+                                        @productCount
+                                    </span>
+                                </td>
+                                <td class="text-end pe-4">
+                                    <div class="d-flex justify-content-end gap-2">
+                                        <!-- Xem sản phẩm -->
+                                        <a asp-controller="SanPhams" asp-action="Index" asp-route-thuongHieuId="@item.Id"
+                                           class="btn btn-sm btn-outline-info" title="Xem sản phẩm">
+                                            <i class="fas fa-eye"></i>
+                                        </a>
+                                        <!-- Sửa -->
+                                        <a asp-action="Edit" asp-route-id="@item.Id"
+                                           class="btn btn-sm btn-outline-warning" title="Sửa"><i class="fas fa-edit"></i></a>
+                                        <!-- Xóa -->
+                                        <a asp-action="Delete" asp-route-id="@item.Id"
+                                           class="btn btn-sm btn-outline-danger"
+                                           onclick="return confirm('Xóa thương hiệu này?');" title="Xóa"><i class="fas fa-trash-alt"></i></a>
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>

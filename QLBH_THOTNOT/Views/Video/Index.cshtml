@@ -1,0 +1,55 @@
+﻿@model IEnumerable<QLBH_THOTNOT.Models.Video>
+@{
+    ViewData["Title"] = "Quản Lý Video";
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+}
+
+<div class="container-fluid px-4">
+    <div class="d-flex justify-content-between align-items-center my-4">
+        <h2 class="fw-bold text-dark"><i class="fas fa-video me-2 text-danger"></i>Quản Lý Video</h2>
+        <a asp-action="Create" class="btn btn-primary rounded-pill px-4 shadow-sm fw-bold">
+            <i class="fas fa-plus me-2"></i> Thêm Video Mới
+        </a>
+    </div>
+
+    <div class="card shadow-sm border-0 rounded-4 overflow-hidden">
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="bg-light text-secondary small text-uppercase">
+                        <tr>
+                            <th class="ps-4 py-3" style="width: 10%;">ID</th>
+                            <th class="py-3" style="width: 30%;">Tiêu đề</th>
+                            <th class="py-3" style="width: 20%;">Preview</th>
+                            <th class="py-3" style="width: 30%;">Mô tả</th>
+                            <th class="text-end pe-4 py-3">Thao tác</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var item in Model)
+                        {
+                            <tr>
+                                <td class="ps-4">@item.Id</td>
+                                <td><div class="fw-bold text-dark">@item.TieuDe</div></td>
+                                <td>
+                                    <div style="width: 100%; height: 100px; overflow: hidden; position: relative;">
+                                        <iframe src="@item.UrlYouTube"
+                                                frameborder="0" allowfullscreen
+                                                style="position: absolute; top: -20px; left: 0; width: 100%; height: 150%;"></iframe>
+                                    </div>
+                                </td>
+                                <td><span class="text-muted small">@(item.MoTa?.Length > 80 ? item.MoTa.Substring(0, 80) + "..." : item.MoTa)</span></td>
+                                <td class="text-end pe-4">
+                                    <div class="d-flex justify-content-end gap-2">
+                                        <a asp-action="Edit" asp-route-id="@item.Id" class="btn btn-sm btn-outline-warning" title="Sửa"><i class="fas fa-edit"></i></a>
+                                        <a asp-action="Delete" asp-route-id="@item.Id" class="btn btn-sm btn-outline-danger" onclick="return confirm('Xóa video này?');" title="Xóa"><i class="fas fa-trash-alt"></i></a>
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>

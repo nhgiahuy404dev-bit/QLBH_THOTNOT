@@ -1,0 +1,232 @@
+﻿@model QLBH_THOTNOT.Models.SanPham
+@{
+    ViewData["Title"] = "Thêm sản phẩm mới";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="container-fluid my-5 luxury-container">
+    @if (TempData["Success"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show position-fixed"
+             style="top: 20px; right: 20px; z-index: 9999; min-width: 300px; border-radius: 12px; box-shadow: 0 4px 12px rgba(0,0,0,0.1);"
+             role="alert">
+            <i class="fas fa-check-circle me-2"></i>
+            <strong>Thành công!</strong> @TempData["Success"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    <div class="row justify-content-center">
+        <div class="col-lg-10 col-xl-9">
+            <div class="d-flex align-items-center justify-content-between mb-4">
+                <a asp-action="Index" class="btn btn-outline-secondary d-flex align-items-center gap-2 rounded-pill px-4">
+                    <i class="fas fa-arrow-left"></i> Quay lại
+                </a>
+                <h3 class="mb-0 fw-bold text-dark text-uppercase" style="letter-spacing: 1px;">Thêm sản phẩm mới</h3>
+                <div style="width: 100px;"></div>
+            </div>
+
+            <div class="card shadow-lg border-0 rounded-4 overflow-hidden">
+                <div class="card-header bg-white border-0 pt-4 pb-0 ps-5">
+                    <small class="text-muted text-uppercase fw-bold">Thông tin sản phẩm mới</small>
+                </div>
+                <div class="card-body p-4 p-md-5">
+                    <form method="post" asp-action="Create" enctype="multipart/form-data" novalidate>
+                        @Html.AntiForgeryToken()
+
+                        <div asp-validation-summary="ModelOnly" class="alert alert-danger mb-4 rounded-3"></div>
+
+                        <div class="row g-5">
+                            <div class="col-lg-7 border-end-lg">
+                                <div class="mb-4">
+                                    <label asp-for="Ten" class="form-label fw-bold text-dark">Tên sản phẩm <span class="text-danger">*</span></label>
+                                    <input asp-for="Ten" class="form-control form-control-lg rounded-3 shadow-sm bg-light" placeholder="Nhập tên sản phẩm..." required />
+                                    <span asp-validation-for="Ten" class="text-danger small"></span>
+                                </div>
+
+                                <div class="row g-3 mb-4">
+                                    <div class="col-md-6">
+                                        <label asp-for="Gia" class="form-label fw-bold text-dark">Giá gốc <span class="text-danger">*</span></label>
+                                        <div class="input-group">
+                                            <input asp-for="Gia" class="form-control form-control-lg rounded-start-3 shadow-sm" type="number" min="0" step="1000" placeholder="0" />
+                                            <span class="input-group-text bg-white text-muted fw-bold rounded-end-3">VNĐ</span>
+                                        </div>
+                                        <span asp-validation-for="Gia" class="text-danger small"></span>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label asp-for="GiamPhanTram" class="form-label fw-bold text-dark">Giảm giá</label>
+                                        <div class="input-group">
+                                            <input asp-for="GiamPhanTram" class="form-control form-control-lg rounded-start-3 shadow-sm" type="number" min="0" max="100" step="1" placeholder="0" />
+                                            <span class="input-group-text bg-white text-muted fw-bold rounded-end-3">%</span>
+                                        </div>
+                                        <span asp-validation-for="GiamPhanTram" class="text-danger small"></span>
+                                    </div>
+                                </div>
+
+                                <div class="mb-4 p-3 bg-success bg-opacity-10 rounded-3 border border-success border-opacity-25">
+                                    <div class="d-flex justify-content-between align-items-center">
+                                        <span class="fw-semibold text-success"><i class="fas fa-tags me-2"></i>Giá bán dự kiến:</span>
+                                        <span id="finalPricePreview" class="fs-4 fw-bold text-dark">0 VNĐ</span>
+                                    </div>
+                                    <div id="savingPreview" class="text-end text-danger small fw-bold mt-1"></div>
+                                </div>
+
+                                <div class="mb-4">
+                                    <label asp-for="MoTa" class="form-label fw-bold text-dark">Mô tả chi tiết</label>
+                                    <textarea asp-for="MoTa" class="form-control rounded-3 shadow-sm" rows="5" placeholder="Thông tin chi tiết về sản phẩm..."></textarea>
+                                    <span asp-validation-for="MoTa" class="text-danger small"></span>
+                                </div>
+
+                                <div class="row g-3 mb-4">
+                                    <div class="col-md-6">
+                                        <label asp-for="ThuongHieuId" class="form-label fw-bold text-dark">Thương hiệu</label>
+                                        <select asp-for="ThuongHieuId" class="form-select form-select-lg rounded-3 shadow-sm" asp-items="ViewBag.ThuongHieuId"></select>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label asp-for="DanhMucId" class="form-label fw-bold text-dark">Danh mục</label>
+                                        <select asp-for="DanhMucId" class="form-select form-select-lg rounded-3 shadow-sm" asp-items="ViewBag.DanhMucId"></select>
+                                    </div>
+                                    <input type="hidden" asp-for="LuotXem" value="0" />
+                                    <input type="hidden" asp-for="SoLuongTon" value="0" />
+                                </div>
+
+                                <div class="card bg-light border-primary border-opacity-25 mb-4 shadow-sm">
+                                    <div class="card-header bg-primary bg-opacity-10 text-primary fw-bold border-bottom border-primary border-opacity-10">
+                                        <i class="fas fa-boxes me-2"></i> Nhập Kho Lần Đầu (Tùy chọn)
+                                    </div>
+                                    <div class="card-body">
+                                        <div class="row g-3">
+                                            <div class="col-md-6">
+                                                <label class="form-label fw-bold small text-uppercase text-muted">Số lượng nhập</label>
+                                                <input type="number" name="SoLuongBanDau" class="form-control form-control-lg" value="0" min="0" placeholder="Nhập số lượng...">
+                                            </div>
+                                            <div class="col-md-6">
+                                                <label class="form-label fw-bold small text-uppercase text-muted">Giá vốn / Giá nhập (VND)</label>
+                                                <input type="number" name="GiaNhapBanDau" class="form-control form-control-lg" value="0" min="0" step="1000" placeholder="Giá mua vào...">
+                                                <small class="text-muted fst-italic" style="font-size: 0.8rem;">* Dùng để tính lợi nhuận.</small>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="d-flex gap-4 p-3 bg-light rounded-3">
+                                    <div class="form-check form-switch">
+                                        <input class="form-check-input cursor-pointer" type="checkbox" asp-for="LaSanPhamMoi" id="chkNew" checked>
+                                        <label class="form-check-label fw-semibold cursor-pointer" for="chkNew">Sản phẩm mới</label>
+                                    </div>
+                                    <div class="form-check form-switch">
+                                        <input class="form-check-input cursor-pointer" type="checkbox" asp-for="LaBanChay" id="chkHot">
+                                        <label class="form-check-label fw-semibold cursor-pointer" for="chkHot">Bán chạy</label>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="col-lg-5">
+                                <label class="form-label fw-bold text-dark mb-3">Hình ảnh sản phẩm <span class="text-danger">*</span></label>
+
+                                <div class="text-center mb-3">
+                                    <div class="position-relative d-inline-block rounded-4 overflow-hidden border shadow-sm group-hover-effect" style="width: 100%; height: 350px; background: #f8f9fa;">
+                                        <img id="previewImg"
+                                             src="/images/default.png"
+                                             class="w-100 h-100 object-fit-contain p-3"
+                                             alt="Preview" />
+                                    </div>
+                                </div>
+
+                                <div class="mb-3">
+                                    <label for="newImage" class="btn btn-outline-primary w-100 py-2 rounded-3 border-2 border-dashed">
+                                        <i class="fas fa-cloud-upload-alt me-2"></i> Chọn ảnh từ máy
+                                    </label>
+                                    <input type="file" name="newImage" id="newImage" class="d-none" accept="image/*" required />
+                                    <div class="form-text text-center mt-2">Hỗ trợ JPG, PNG, GIF. Tối đa 5MB.</div>
+                                    <div class="text-danger text-center small mt-1" id="fileError"></div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="d-flex justify-content-end align-items-center gap-3 mt-5 pt-4 border-top">
+                            <a asp-action="Index" class="btn btn-light btn-lg px-4 rounded-pill fw-bold text-secondary">Hủy bỏ</a>
+                            <button type="submit" class="btn btn-success btn-lg px-5 rounded-pill shadow-sm fw-bold text-white d-flex align-items-center gap-2">
+                                <i class="fas fa-plus-circle"></i> Tạo mới
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+
+    <script>
+        // === 1. PREVIEW ẢNH ===
+        document.getElementById('newImage').addEventListener('change', function (e) {
+            const file = e.target.files[0];
+            const img = document.getElementById('previewImg');
+            const error = document.getElementById('fileError');
+
+            if (file) {
+                // Validate size (5MB)
+                if (file.size > 5 * 1024 * 1024) {
+                    error.textContent = 'File quá lớn (Max 5MB)';
+                    this.value = ''; // Reset input
+                    return;
+                }
+                // Validate type
+                const validTypes = ['image/jpeg', 'image/png', 'image/gif', 'image/jpg'];
+                if (!validTypes.includes(file.type)) {
+                    error.textContent = 'Định dạng không hỗ trợ';
+                    this.value = '';
+                    return;
+                }
+
+                error.textContent = '';
+                const reader = new FileReader();
+                reader.onload = e => img.src = e.target.result;
+                reader.readAsDataURL(file);
+            }
+        });
+
+        // === 2. TÍNH GIÁ REALTIME ===
+        const giaInput = document.getElementById("Gia");
+        const phanTramInput = document.getElementById("GiamPhanTram");
+
+        const previewText = document.getElementById('finalPricePreview');
+        const savingText = document.getElementById('savingPreview');
+
+        function updatePrice() {
+            const gia = parseFloat(giaInput.value) || 0;
+            const phanTram = parseFloat(phanTramInput.value) || 0;
+
+            if (gia > 0) {
+                const giam = gia * (phanTram / 100);
+                const final = gia - giam;
+
+                // Format tiền Việt
+                previewText.textContent = final.toLocaleString('vi-VN') + ' VNĐ';
+
+                if (phanTram > 0) {
+                    savingText.textContent = `(Tiết kiệm: ${giam.toLocaleString('vi-VN')} VNĐ)`;
+                    previewText.classList.add('text-danger');
+                    previewText.classList.remove('text-dark');
+                } else {
+                    savingText.textContent = '';
+                    previewText.classList.remove('text-danger');
+                    previewText.classList.add('text-dark');
+                }
+            } else {
+                previewText.textContent = '0 VNĐ';
+                savingText.textContent = '';
+            }
+        }
+
+        // Event Listeners
+        [giaInput, phanTramInput].forEach(input => {
+            input.addEventListener('input', updatePrice);
+            input.addEventListener('change', updatePrice);
+        });
+    </script>
+}

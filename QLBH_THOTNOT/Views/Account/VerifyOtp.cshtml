@@ -1,0 +1,81 @@
+﻿@{
+    ViewData["Title"] = "Xác Nhận OTP";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="utf-8" />
+    <title>Xác Thực OTP</title>
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/Auth.css" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        .otp-input {
+            width: 45px;
+            height: 50px;
+            text-align: center;
+            font-size: 1.5rem;
+            margin: 0 5px;
+            border-radius: 10px;
+            border: 1px solid #ccc;
+        }
+
+            .otp-input:focus {
+                border-color: #d4af37;
+                box-shadow: 0 0 5px rgba(212, 175, 55, 0.5);
+                outline: none;
+            }
+    </style>
+</head>
+<body>
+    <div class="auth-page-wrapper">
+        <div class="auth-container animate__animated animate__fadeIn">
+            <div class="auth-form-side">
+                <div class="auth-box">
+                    <div class="text-center mb-4">
+                        <h3 class="auth-title">Nhập Mã OTP</h3>
+                        <p class="auth-subtitle">Mã đã được gửi đến email của bạn.</p>
+                    </div>
+
+                    @if (TempData["Success"] != null)
+                    {
+                        <div class="alert alert-success">@TempData["Success"]</div>
+                    }
+                    @if (TempData["Error"] != null)
+                    {
+                        <div class="alert alert-danger">@TempData["Error"]</div>
+                    }
+
+                    <form asp-action="VerifyOtp" method="post" id="otpForm">
+                        <div class="d-flex justify-content-center mb-4">
+                            <input class="otp-input" type="text" name="otp1" maxlength="1" required oninput="this.value=this.value.replace(/[^0-9]/g,''); focusNext(this)" />
+                            <input class="otp-input" type="text" name="otp2" maxlength="1" required oninput="this.value=this.value.replace(/[^0-9]/g,''); focusNext(this)" />
+                            <input class="otp-input" type="text" name="otp3" maxlength="1" required oninput="this.value=this.value.replace(/[^0-9]/g,''); focusNext(this)" />
+                            <input class="otp-input" type="text" name="otp4" maxlength="1" required oninput="this.value=this.value.replace(/[^0-9]/g,''); focusNext(this)" />
+                            <input class="otp-input" type="text" name="otp5" maxlength="1" required oninput="this.value=this.value.replace(/[^0-9]/g,''); focusNext(this)" />
+                            <input class="otp-input" type="text" name="otp6" maxlength="1" required oninput="this.value=this.value.replace(/[^0-9]/g,''); focusNext(this)" />
+                        </div>
+                        <button type="submit" class="btn-auth shadow-sm">Xác Nhận</button>
+                    </form>
+                </div>
+            </div>
+            <div class="auth-image-side" style="background-image: url('https://images.unsplash.com/photo-1548685913-fe6678b4d725?q=80&w=1965');">
+                <div class="auth-overlay">
+                    <div class="quote-box"><h2>Bảo Mật</h2><p>"An toàn của bạn là ưu tiên hàng đầu."</p></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Script để tự động nhảy sang ô tiếp theo khi nhập
+        function focusNext(ele) {
+            if (ele.value.length === 1) {
+                var next = ele.nextElementSibling;
+                if (next) next.focus();
+            }
+        }
+    </script>
+</body>
+</html>

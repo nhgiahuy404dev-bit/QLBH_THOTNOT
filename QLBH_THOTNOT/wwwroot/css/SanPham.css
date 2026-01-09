@@ -1,0 +1,283 @@
+﻿/* ============================================= */
+/* SanPham_Index.css - LUXURY V5 - BUTTONS OUT   */
+/* ============================================= */
+
+@import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Playfair+Display:wght@500;700&family=Roboto:wght@400;500;600;700&display=swap');
+
+:root {
+    --gold-primary: #d4af37;
+    --gold-light: #f4e4bc;
+    --dark-bg: #1a1a1a;
+    --text-main: #2c3e50;
+}
+.brand-header-logo {
+    width: 120px; /* tất cả logo bằng nhau */
+    height: 120px; /* tạo khung vuông */
+    object-fit: contain; /* giữ nguyên tỉ lệ, không méo */
+    padding: 10px; /* tạo khoảng cách bên trong */
+}
+
+body {
+    font-family: 'Roboto', sans-serif;
+    background-color: #f9f9f9;
+    color: var(--text-main);
+}
+
+/* Sidebar & Brand Icons (Giữ nguyên fix ảnh đều) */
+.luxury-sidebar {
+    background: white;
+    border: 1px solid rgba(0,0,0,0.05);
+}
+
+.brand-btn {
+    display: flex;
+    align-items: center;
+    padding: 10px 15px;
+    text-decoration: none;
+    border-radius: 12px;
+    background: #fff;
+    border: 1px solid #eee;
+    transition: all 0.3s ease;
+    color: var(--text-main);
+}
+
+    .brand-btn:hover, .brand-btn.active {
+        border-color: var(--gold-primary);
+        background: #fffbf0;
+        box-shadow: 0 4px 15px rgba(212, 175, 55, 0.15);
+        transform: translateX(5px);
+    }
+
+        .brand-btn.active span {
+            color: var(--gold-primary);
+            font-weight: 700;
+        }
+
+.brand-icon-wrapper {
+    width: 40px;
+    height: 40px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-right: 12px;
+    background: #fff;
+    border-radius: 50%;
+    border: 1px solid #eee;
+    overflow: hidden;
+    flex-shrink: 0;
+}
+
+    .brand-icon-wrapper.all {
+        background: var(--text-main);
+        color: white;
+        border: none;
+    }
+
+.brand-img-fixed {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    padding: 4px;
+}
+
+.category-link {
+    display: block;
+    padding: 10px 12px;
+    color: #666;
+    text-decoration: none;
+    transition: all 0.2s;
+    border-radius: 8px;
+}
+
+    .category-link:hover, .category-link.active {
+        background: #f1f1f1;
+        color: var(--text-main);
+        font-weight: 600;
+        padding-left: 18px;
+    }
+
+/* Toolbar */
+.filter-toolbar {
+    border: 1px solid rgba(0,0,0,0.04);
+}
+
+.luxury-input-group {
+    border: 1px solid #e0e0e0;
+    border-radius: 25px;
+    overflow: hidden;
+    transition: 0.3s;
+}
+
+    .luxury-input-group:focus-within {
+        border-color: var(--gold-primary);
+        box-shadow: 0 0 0 3px rgba(212, 175, 55, 0.1);
+    }
+
+.luxury-select, .luxury-dropdown-btn {
+    border-radius: 25px;
+    border: 1px solid #e0e0e0;
+    padding: 8px 16px;
+    color: #555;
+}
+
+.bg-gold {
+    background-color: var(--gold-primary) !important;
+}
+
+.btn-gold {
+    background: linear-gradient(135deg, #d4af37, #c5a028);
+    color: white;
+    border: none;
+    transition: transform 0.3s;
+}
+
+    .btn-gold:hover {
+        transform: scale(1.05);
+        color: white;
+    }
+
+/* Product Card */
+.product-card {
+    border: none;
+    border-radius: 16px;
+    overflow: hidden;
+    background: white;
+    box-shadow: 0 5px 20px rgba(0,0,0,0.05);
+    transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    display: flex;
+    flex-direction: column;
+}
+
+    .product-card:hover {
+        transform: translateY(-8px);
+        box-shadow: 0 15px 40px rgba(0,0,0,0.12);
+    }
+
+.product-img-wrapper {
+    position: relative;
+    overflow: hidden;
+    border-radius: 16px 16px 0 0;
+    background: #f8f9fa;
+}
+
+.product-image {
+    height: 260px;
+    width: 100%;
+    object-fit: cover;
+    transition: transform 0.6s ease;
+}
+
+.product-card:hover .product-image {
+    transform: scale(1.08);
+}
+
+/* Nút Mua Hàng mới (Bên dưới) */
+.btn-add-cart {
+    border-radius: 8px;
+    padding: 8px 0;
+    font-weight: 500;
+    background-color: var(--dark-bg);
+    transition: all 0.3s;
+}
+
+    .btn-add-cart:hover {
+        background-color: var(--gold-primary);
+        border-color: var(--gold-primary);
+        color: white;
+    }
+
+.favorite-btn {
+    width: 42px;
+    border-radius: 8px;
+    border-color: #eee;
+    color: #aaa;
+}
+
+    .favorite-btn:hover {
+        border-color: #dc3545;
+        color: #dc3545;
+        background: white;
+    }
+
+    .favorite-btn.favorited {
+        color: #dc3545;
+        border-color: #dc3545;
+        background: rgba(220, 53, 69, 0.05);
+    }
+
+/* Badges */
+.product-badges {
+    position: absolute;
+    top: 12px;
+    left: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    z-index: 2;
+}
+
+.product-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: var(--dark-bg);
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+
+/* Admin Toolbar */
+.admin-toolbar {
+    font-size: 0.85rem;
+}
+
+/* Responsive */
+@media (max-width: 992px) {
+    .luxury-sidebar {
+        display: none;
+    }
+
+    .product-image {
+        height: 220px;
+    }
+}
+/* --- CUSTOM SLIDER LUXURY STYLE --- */
+
+/* Chiều cao thanh trượt nền */
+.noUi-target {
+    background: #f0f0f0;
+    border: none;
+    border-radius: 10px;
+    box-shadow: inset 0 1px 3px rgba(0,0,0,0.1);
+    height: 6px;
+}
+
+/* Đoạn giữa (Connect bar) màu vàng */
+.noUi-connect {
+    background: var(--gold-primary); /* Màu vàng luxury */
+}
+
+/* Nút kéo (Handle) */
+.noUi-horizontal .noUi-handle {
+    width: 18px;
+    height: 18px;
+    right: -9px; /* Căn giữa tâm */
+    top: -6px; /* Căn giữa chiều dọc */
+    border-radius: 50%;
+    background: #fff;
+    border: 2px solid var(--gold-primary);
+    box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+    cursor: pointer;
+}
+
+/* Ẩn mấy cái vạch kẻ mặc định xấu xí trên nút kéo */
+.noUi-handle:before, .noUi-handle:after {
+    display: none;
+}
+
+/* Hiệu ứng khi hover vào nút kéo */
+.noUi-handle:hover {
+    transform: scale(1.2);
+    transition: transform 0.2s;
+}

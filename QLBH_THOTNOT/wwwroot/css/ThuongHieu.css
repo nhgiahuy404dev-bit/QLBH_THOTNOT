@@ -1,0 +1,94 @@
+﻿/* ThuongHieu.css */
+.thuong-hieu-card {
+    border: 1px solid #e0e0e0;
+    border-radius: 10px;
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+    .thuong-hieu-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 8px 16px rgba(0, 0, 0, 0.2);
+    }
+
+.thuong-hieu-logo {
+    width: 100px;
+    height: 100px;
+    object-fit: contain;
+    border-radius: 8px;
+    margin: 0 auto;
+    display: block;
+}
+
+.card-header {
+    background-color: #f8f9fa;
+    border-bottom: 1px solid #e0e0e0;
+    padding: 1rem;
+}
+
+.card-title {
+    font-family: 'Roboto', sans-serif;
+    font-weight: 600;
+    color: #333;
+}
+
+.card-text {
+    font-family: 'Roboto', sans-serif;
+    font-size: 0.9rem;
+    line-height: 1.5;
+}
+
+.btn-create {
+    background-color: #28a745;
+    border-color: #28a745;
+    font-family: 'Roboto', sans-serif;
+    font-weight: 600;
+    padding: 0.5rem 1.5rem;
+    transition: background-color 0.3s ease;
+}
+
+    .btn-create:hover {
+        background-color: #218838;
+        border-color: #1e7e34;
+    }
+
+.btn-outline-warning,
+.btn-outline-info,
+.btn-outline-danger {
+    font-family: 'Roboto', sans-serif;
+    font-size: 0.85rem;
+    padding: 0.4rem 1rem;
+    transition: all 0.3s ease;
+}
+
+    .btn-outline-warning:hover {
+        background-color: #ffc107;
+        color: #fff;
+    }
+
+    .btn-outline-info:hover {
+        background-color: #17a2b8;
+        color: #fff;
+    }
+
+    .btn-outline-danger:hover {
+        background-color: #dc3545;
+        color: #fff;
+    }
+
+/* Responsive adjustments */
+@media (max-width: 576px) {
+    .thuong-hieu-logo {
+        width: 80px;
+        height: 80px;
+    }
+
+    .card-title {
+        font-size: 1.2rem;
+    }
+
+    .btn-create {
+        width: 100%;
+        text-align: center;
+    }
+}

@@ -1,0 +1,54 @@
+﻿@* Views/KhuyenMais/_FilterKM.cshtml *@
+@model QLBH_THOTNOT.Models.ViewModels.KhuyenMaiViewModel
+
+@{
+    var thuongHieus = Model.ThuongHieus;
+    var danhMucs = Model.DanhMucs;
+    var thuongHieuId = Model.ThuongHieuId?.ToString() ?? "";
+    var danhMucId = Model.DanhMucId?.ToString() ?? "";
+    var sort = Model.Sort;
+}
+
+<!-- THƯƠNG HIỆU -->
+<div class="mb-4">
+    <h6 class="fw-bold text-danger mb-3">Thương hiệu</h6>
+    <label class="filter-label d-flex align-items-center p-3 rounded-3 mb-2 @(string.IsNullOrEmpty(thuongHieuId) ? "active" : "")">
+        <input type="radio" name="thuongHieuId" value="" class="me-3" checked="@string.IsNullOrEmpty(thuongHieuId)">
+        <span class="fw-bold">Tất cả</span>
+    </label>
+    @foreach (var th in thuongHieus)
+    {
+        <label class="filter-label d-flex align-items-center p-3 rounded-3 mb-2 @(thuongHieuId == th.Id.ToString() ? "active" : "")">
+            <input type="radio" name="thuongHieuId" value="@th.Id" class="me-3" checked="@(thuongHieuId == th.Id.ToString())">
+            <img src="@(string.IsNullOrEmpty(th.UrlLogo) ? "/images/default.png" : "/images/ThuongHieu/" + th.UrlLogo)"
+                 class="me-3 rounded-circle" style="width:40px;height:40px;object-fit:contain;">
+            <span>@th.Ten</span>
+        </label>
+    }
+</div>
+
+<!-- DANH MỤC & SẮP XẾP (giống trước nhưng đẹp hơn) -->
+<div class="mb-4">
+    <h6 class="fw-bold text-danger mb-3">Danh mục</h6>
+    <label class="filter-label d-block p-3 rounded-3 mb-2 @(string.IsNullOrEmpty(danhMucId) ? "active" : "")">
+        <input type="radio" name="danhMucId" value="" class="me-3" checked="@string.IsNullOrEmpty(danhMucId)">
+        Tất cả
+    </label>
+    @foreach (var dm in danhMucs)
+    {
+        <label class="filter-label d-block p-3 rounded-3 mb-2 @(danhMucId == dm.Id.ToString() ? "active" : "")">
+            <input type="radio" name="danhMucId" value="@dm.Id" class="me-3" checked="@(danhMucId == dm.Id.ToString())">
+            @dm.Ten
+        </label>
+    }
+</div>
+
+<div>
+    <h6 class="fw-bold text-danger mb-3">Sắp xếp</h6>
+    <select id="sortSelect" class="form-select rounded-pill py-3">
+        <option value="">Mới nhất</option>
+        <option value="giamnhieu" selected="@(sort == "giamnhieu")">Giảm nhiều nhất</option>
+        <option value="giamit" selected="@(sort == "giamit")">Giảm ít nhất</option>
+        <option value="banchay" selected="@(sort == "banchay")">Bán chạy nhất</option>
+    </select>
+</div>

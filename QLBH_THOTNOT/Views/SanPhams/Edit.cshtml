@@ -1,0 +1,282 @@
+﻿@model QLBH_THOTNOT.Models.SanPham
+@{
+    ViewData["Title"] = "Cập nhật sản phẩm";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="container-fluid my-5 luxury-container">
+    @if (TempData["Success"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show position-fixed shadow-lg"
+             style="top: 20px; right: 20px; z-index: 9999; border-radius: 10px;" role="alert">
+            <i class="fas fa-check-circle me-2"></i> @TempData["Success"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    <div class="row justify-content-center">
+        <div class="col-lg-10 col-xl-9">
+            <div class="d-flex align-items-center justify-content-between mb-4">
+                <a asp-action="Index" class="btn btn-outline-secondary d-flex align-items-center gap-2 rounded-pill px-4">
+                    <i class="fas fa-arrow-left"></i> Quay lại
+                </a>
+                <h3 class="mb-0 fw-bold text-dark text-uppercase" style="letter-spacing: 1px;">Cập nhật sản phẩm</h3>
+                <div style="width: 100px;"></div>
+            </div>
+
+            <div class="card shadow-lg border-0 rounded-4 overflow-hidden">
+                <div class="card-header bg-light border-0 pt-4 pb-0 ps-5">
+                    <span class="badge bg-warning text-dark fs-6">ID: #@Model.Id</span>
+                </div>
+                <div class="card-body p-4 p-md-5">
+                    <form method="post" asp-action="Edit" enctype="multipart/form-data">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" asp-for="Id" id="ProductId" />
+                        <input type="hidden" asp-for="UrlHinhAnh" />
+
+                        <div asp-validation-summary="ModelOnly" class="alert alert-danger mb-4 rounded-3"></div>
+
+                        <div class="row g-5">
+                            <div class="col-lg-7 border-end-lg">
+                                <div class="mb-4">
+                                    <label asp-for="Ten" class="form-label fw-bold">Tên sản phẩm <span class="text-danger">*</span></label>
+                                    <input asp-for="Ten" class="form-control form-control-lg rounded-3 shadow-sm bg-light" required />
+                                    <span asp-validation-for="Ten" class="text-danger small"></span>
+                                </div>
+
+                                <div class="row g-3 mb-4">
+                                    <div class="col-md-6">
+                                        <label asp-for="Gia" class="form-label fw-bold">Giá gốc</label>
+                                        <div class="input-group">
+                                            <input asp-for="Gia" class="form-control form-control-lg" type="number" step="1000" />
+                                            <span class="input-group-text fw-bold">VNĐ</span>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label asp-for="GiamPhanTram" class="form-label fw-bold">Giảm giá</label>
+                                        <div class="input-group">
+                                            <input asp-for="GiamPhanTram" class="form-control form-control-lg" type="number" min="0" max="100" />
+                                            <span class="input-group-text fw-bold">%</span>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="mb-4 p-3 bg-primary bg-opacity-10 rounded-3 border border-primary border-opacity-25">
+                                    <div class="d-flex justify-content-between align-items-center">
+                                        <span class="fw-semibold text-primary">Giá bán thực tế:</span>
+                                        <span id="finalPricePreview" class="fs-4 fw-bold text-dark">0 VNĐ</span>
+                                    </div>
+                                </div>
+
+                                <div class="mb-4">
+                                    <label asp-for="MoTa" class="form-label fw-bold">Mô tả</label>
+                                    <textarea asp-for="MoTa" class="form-control rounded-3" rows="5"></textarea>
+                                </div>
+
+                                <div class="row g-3 mb-4">
+                                    <div class="col-md-6">
+                                        <label asp-for="ThuongHieuId" class="form-label fw-bold">Thương hiệu</label>
+                                        <select asp-for="ThuongHieuId" class="form-select form-select-lg" asp-items="ViewBag.ThuongHieuId"></select>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label asp-for="DanhMucId" class="form-label fw-bold">Danh mục</label>
+                                        <select asp-for="DanhMucId" class="form-select form-select-lg" asp-items="ViewBag.DanhMucId"></select>
+                                    </div>
+
+                                    <div class="col-md-6">
+                                        <label class="form-label fw-bold text-dark">Số lượng tồn kho</label>
+                                        <div class="input-group">
+                                            <input asp-for="SoLuongTon" id="SoLuongTonDisplay" class="form-control form-control-lg bg-secondary bg-opacity-10 text-dark fw-bold" readonly />
+
+                                            <button type="button" class="btn btn-primary fw-bold d-flex align-items-center px-3" data-bs-toggle="modal" data-bs-target="#importModal">
+                                                <i class="fas fa-plus me-1"></i> Nhập thêm
+                                            </button>
+                                        </div>
+                                        <div class="form-text text-muted mt-1 fst-italic">Số lượng sẽ tự động cập nhật sau khi nhập kho.</div>
+                                    </div>
+
+                                    <div class="col-md-6">
+                                        <label class="form-label fw-bold text-muted">Lượt xem</label>
+                                        <input asp-for="LuotXem" class="form-control form-control-lg bg-light" readonly />
+                                    </div>
+                                </div>
+
+                                <div class="d-flex gap-4 p-3 bg-light rounded-3">
+                                    <div class="form-check form-switch">
+                                        <input class="form-check-input" type="checkbox" asp-for="LaSanPhamMoi" id="chkNew">
+                                        <label class="form-check-label fw-bold" for="chkNew">Sản phẩm mới</label>
+                                    </div>
+                                    <div class="form-check form-switch">
+                                        <input class="form-check-input" type="checkbox" asp-for="LaBanChay" id="chkHot">
+                                        <label class="form-check-label fw-bold" for="chkHot">Bán chạy</label>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="col-lg-5">
+                                <label class="form-label fw-bold mb-3">Hình ảnh sản phẩm</label>
+                                <div class="text-center mb-3">
+                                    <div class="position-relative d-inline-block rounded-4 overflow-hidden border shadow-sm" style="width: 100%; height: 350px; background: #f8f9fa;">
+                                        <img id="previewImg"
+                                             src="@(string.IsNullOrEmpty(Model.UrlHinhAnh) ? "/images/default.png" : (Model.UrlHinhAnh.StartsWith("/images") ? Model.UrlHinhAnh : "/images/SanPham/" + Model.UrlHinhAnh))"
+                                             class="w-100 h-100 object-fit-contain p-3" />
+                                    </div>
+                                </div>
+                                <div class="mb-3">
+                                    <label for="newImage" class="btn btn-outline-primary w-100 py-2 rounded-3 border-2 border-dashed">
+                                        <i class="fas fa-camera me-2"></i> Đổi ảnh mới
+                                    </label>
+                                    <input type="file" name="newImage" id="newImage" class="d-none" accept="image/*" />
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="d-flex justify-content-end gap-3 mt-5 pt-4 border-top">
+                            <a asp-action="Index" class="btn btn-light btn-lg px-4 rounded-pill fw-bold text-secondary">Hủy bỏ</a>
+                            <button type="submit" class="btn btn-primary btn-lg px-5 rounded-pill shadow-sm fw-bold">
+                                <i class="fas fa-save me-2"></i> Lưu thay đổi
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="importModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 shadow-lg rounded-4">
+            <div class="modal-header bg-primary text-white border-0">
+                <h5 class="modal-title fw-bold"><i class="fas fa-box-open me-2"></i>Nhập kho nhanh</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body p-4">
+                <div class="mb-3 text-center">
+                    <h6 class="text-dark fw-bold">@Model.Ten</h6>
+                    <span class="badge bg-warning text-dark">Tồn kho hiện tại: <span id="currentStock">@Model.SoLuongTon</span></span>
+                </div>
+
+                <div class="row g-3">
+                    <div class="col-12">
+                        <label class="form-label fw-bold">Số lượng nhập thêm</label>
+                        <input type="number" id="quickQty" class="form-control form-control-lg text-center fw-bold border-primary" value="1" min="1">
+                    </div>
+                    <div class="col-12">
+                        <label class="form-label fw-bold">Giá nhập (VND)</label>
+                        <input type="number" id="quickPrice" class="form-control text-end" value="0" step="1000">
+                    </div>
+                    <div class="col-12">
+                        <label class="form-label">Ghi chú</label>
+                        <textarea id="quickNote" class="form-control" rows="2" placeholder="Nhập nhanh từ trang Sửa..."></textarea>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer border-0 bg-light rounded-bottom-4">
+                <button type="button" class="btn btn-light" data-bs-dismiss="modal">Đóng</button>
+                <button type="button" class="btn btn-success fw-bold px-4" onclick="submitQuickImport()">
+                    <i class="fas fa-check me-2"></i> Xác nhận nhập
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+    <script>
+        // 1. Preview ảnh
+        document.getElementById('newImage').addEventListener('change', function (e) {
+            const file = e.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = e => document.getElementById('previewImg').src = e.target.result;
+                reader.readAsDataURL(file);
+            }
+        });
+
+        // 2. Tính giá realtime
+        const giaInput = document.getElementById("Gia");
+        const phanTramInput = document.getElementById("GiamPhanTram");
+        const previewText = document.getElementById('finalPricePreview');
+
+        function updatePrice() {
+            const gia = parseFloat(giaInput.value) || 0;
+            const phanTram = parseFloat(phanTramInput.value) || 0;
+            if (gia > 0) {
+                const final = gia - (gia * (phanTram / 100));
+                previewText.textContent = final.toLocaleString('vi-VN') + ' VNĐ';
+            } else {
+                previewText.textContent = '0 VNĐ';
+            }
+        }
+        document.addEventListener('DOMContentLoaded', updatePrice);
+        [giaInput, phanTramInput].forEach(input => input.addEventListener('input', updatePrice));
+
+        // =================================================
+        // 3. LOGIC NHẬP KHO NHANH (KHÔNG RELOAD TRANG)
+        // =================================================
+        function submitQuickImport() {
+            const spId = @Model.Id;
+            const qty = parseInt(document.getElementById('quickQty').value);
+            const price = parseFloat(document.getElementById('quickPrice').value);
+            const note = document.getElementById('quickNote').value;
+
+            if (qty <= 0 || isNaN(qty)) { alert("Số lượng không hợp lệ"); return; }
+            if (price < 0 || isNaN(price)) { alert("Giá nhập không hợp lệ"); return; }
+
+            // Cấu trúc dữ liệu gửi đi khớp với Controller NhapKho
+            const data = {
+                GhiChu: note || "Nhập nhanh từ trang cập nhật",
+                ChiTiets: [
+                    {
+                        SanPhamId: spId,
+                        SoLuong: qty,
+                        GiaNhap: price
+                    }
+                ]
+            };
+
+            // Gọi API Nhập Kho
+            fetch('/NhapKho/Create', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(data)
+            })
+            .then(r => r.json())
+            .then(res => {
+                if (res.success) {
+                    alert("Nhập kho thành công!");
+
+                    // Cập nhật số lượng tồn hiển thị trên giao diện ngay lập tức
+                    const currentStockInput = document.getElementById('SoLuongTonDisplay');
+                    const currentStockSpan = document.getElementById('currentStock');
+
+                    // Lấy số cũ + số mới
+                    const oldVal = parseInt(currentStockInput.value) || 0;
+                    const newVal = oldVal + qty;
+
+                    currentStockInput.value = newVal;
+                    currentStockSpan.innerText = newVal;
+
+                    // Đóng modal
+                    const modal = bootstrap.Modal.getInstance(document.getElementById('importModal'));
+                    modal.hide();
+
+                    // Reset form modal
+                    document.getElementById('quickQty').value = 1;
+                    document.getElementById('quickPrice').value = 0;
+                    document.getElementById('quickNote').value = "";
+                } else {
+                    alert("Lỗi: " + res.message);
+                }
+            })
+            .catch(err => {
+                console.error(err);
+                alert("Lỗi kết nối server.");
+            });
+        }
+    </script>
+}

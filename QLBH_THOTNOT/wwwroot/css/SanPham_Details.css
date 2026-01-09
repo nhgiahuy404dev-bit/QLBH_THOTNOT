@@ -1,0 +1,214 @@
+﻿/* ================================================== */
+/* SANPHAM_DETAILS.CSS - LUXURY SINGLE PRODUCT STYLE  */
+/* ================================================== */
+
+@import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Playfair+Display:wght@500;700&family=Roboto:wght@400;500;600&display=swap');
+
+:root {
+    --pd-gold: #d4af37;
+    --pd-gold-light: #f4e4bc;
+    --pd-dark: #1a1a1a;
+    --pd-white: #ffffff;
+    --pd-bg-gray: #f8f9fa;
+}
+
+/* === LAYOUT CHUNG === */
+.pd-wrapper {
+    font-family: 'Roboto', sans-serif;
+    color: var(--pd-dark);
+}
+
+.font-playfair {
+    font-family: 'Playfair Display', serif;
+}
+
+.text-gold {
+    color: var(--pd-gold) !important;
+}
+
+.bg-gold {
+    background-color: var(--pd-gold) !important;
+}
+
+.bg-gold-dark {
+    background-color: #b59026 !important;
+}
+/* Dùng cho toast */
+
+/* === BREADCRUMB === */
+.pd-breadcrumb .breadcrumb-item a {
+    color: #999;
+    text-decoration: none;
+    font-size: 0.9rem;
+    transition: 0.3s;
+}
+
+    .pd-breadcrumb .breadcrumb-item a:hover {
+        color: var(--pd-gold);
+    }
+
+.pd-breadcrumb .breadcrumb-item.active {
+    color: var(--pd-dark);
+    font-weight: 500;
+}
+
+/* === IMAGE SECTION === */
+.pd-main-image-box {
+    position: relative;
+    background: #fff;
+    border-radius: 20px;
+    overflow: hidden;
+    border: 1px solid #eee;
+}
+
+.pd-main-img {
+    width: 100%;
+    height: auto;
+    max-height: 650px;
+    object-fit: contain; /* Giữ ảnh nguyên vẹn, sang trọng */
+    transition: transform 0.5s ease;
+    padding: 20px;
+}
+
+.pd-main-image-box:hover .pd-main-img {
+    transform: scale(1.05); /* Zoom nhẹ khi hover */
+}
+
+.pd-badges {
+    position: absolute;
+    top: 20px;
+    left: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    z-index: 2;
+}
+
+.pd-thumbnails .pd-thumb {
+    width: 80px;
+    height: 80px;
+    border-radius: 10px;
+    overflow: hidden;
+    cursor: pointer;
+    opacity: 0.6;
+    transition: 0.3s;
+    padding: 5px;
+    background: #fff;
+}
+
+    .pd-thumbnails .pd-thumb.active,
+    .pd-thumbnails .pd-thumb:hover {
+        opacity: 1;
+        border-color: var(--pd-gold) !important;
+        transform: translateY(-3px);
+    }
+
+/* === INFO SECTION === */
+.pd-info-box {
+    padding-left: 20px;
+}
+
+.pd-brand-name {
+    letter-spacing: 2px;
+    font-size: 1rem;
+    font-weight: 700;
+}
+
+.pd-product-title {
+    font-family: 'Playfair Display', serif;
+    line-height: 1.2;
+}
+
+.pd-description {
+    line-height: 1.8;
+    font-size: 1rem;
+}
+
+/* Nút mua hàng */
+.pd-btn-cart {
+    background-color: var(--pd-dark);
+    border: none;
+    padding: 16px;
+    font-size: 1rem;
+    font-weight: 700;
+    letter-spacing: 1px;
+    transition: all 0.3s ease;
+}
+
+    .pd-btn-cart:hover {
+        background-color: var(--pd-gold);
+        transform: translateY(-3px);
+        box-shadow: 0 10px 25px rgba(212, 175, 55, 0.4);
+    }
+
+/* Nút yêu thích */
+.pd-btn-fav {
+    width: 60px;
+    border-radius: 12px;
+    border: 1px solid #ddd;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.5rem;
+}
+
+    .pd-btn-fav:hover {
+        border-color: var(--pd-gold);
+        color: var(--pd-gold);
+    }
+
+    .pd-btn-fav.active {
+        border-color: #dc3545;
+        background-color: rgba(220, 53, 69, 0.05);
+    }
+
+/* Chính sách (Policy) */
+.pd-policy-box {
+    background: #fffdf5; /* Nền vàng rất nhạt */
+    border-color: rgba(212, 175, 55, 0.2) !important;
+}
+
+/* === REVIEWS SECTION === */
+.pd-review-item {
+    transition: 0.3s;
+}
+
+    .pd-review-item:hover {
+        box-shadow: 0 5px 15px rgba(0,0,0,0.08) !important;
+    }
+
+.star-input {
+    transition: 0.2s;
+}
+
+    .star-input:hover {
+        transform: scale(1.2);
+        color: #ffc107;
+    }
+
+.btn-gold {
+    background: linear-gradient(45deg, #d4af37, #c5a028);
+    color: white;
+    border: none;
+    transition: 0.3s;
+}
+
+    .btn-gold:hover {
+        color: white;
+        box-shadow: 0 5px 15px rgba(212, 175, 55, 0.4);
+    }
+
+/* Responsive */
+@media (max-width: 992px) {
+    .pd-image-wrapper {
+        margin-bottom: 30px;
+    }
+
+    .pd-info-box {
+        padding-left: 0;
+    }
+
+    .pd-product-title {
+        font-size: 2rem;
+    }
+}

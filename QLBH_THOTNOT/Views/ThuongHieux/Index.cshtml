@@ -1,0 +1,205 @@
+﻿@model IEnumerable<QLBH_THOTNOT.Models.ThuongHieu>
+@{
+    ViewData["Title"] = "Danh Sách Thương Hiệu";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+
+    // Nhóm thương hiệu theo chữ cái đầu (bỏ dấu, không phân biệt hoa thường)
+    var brandsByLetter = Model
+        .OrderBy(th => th.Ten)
+        .GroupBy(th => GetFirstLetter(th.Ten))
+        .Where(g => g.Key != '\0')
+        .ToDictionary(g => g.Key, g => g.ToList());
+
+    var availableLetters = brandsByLetter.Keys.OrderBy(k => k == '#' ? '{' : k).ToList();
+    char? currentLetter = ViewData["Letter"] as char?;
+    bool isFiltered = currentLetter.HasValue;
+}
+
+<div class="container my-5">
+    <h1 class="text-center mb-4">Danh Sách Thương Hiệu</h1>
+
+    <!-- Nút Thêm mới (Admin) -->
+    @if (User.IsInRole("Admin"))
+    {
+        <div class="mb-4 text-end">
+            <a asp-action="Create" class="btn btn-primary">
+                <i class="bi bi-plus-circle me-2"></i>Thêm Thương Hiệu Mới
+            </a>
+        </div>
+    }
+
+    <!-- Thanh lọc A-Z + Nút Xóa lọc -->
+    <div class="alphabet-filter mb-5">
+        <div class="d-flex flex-wrap justify-content-center align-items-center gap-3">
+            <!-- Nút Xem tất cả / Xóa lọc -->
+            @if (isFiltered)
+            {
+                <a asp-route-letter="" class="btn btn-success btn-upgrade rounded-pill px-4">
+                    <i class="bi bi-list-ul me-2"></i>Xem Tất Cả Thương Hiệu
+                </a>
+            }
+            else
+            {
+                <span class="btn btn-success rounded-pill px-4">
+                    <i class="bi bi-check2-all me-2"></i>Đang hiển thị tất cả
+                </span>
+            }
+
+            <!-- Các chữ cái A-Z -->
+            <div class="d-flex flex-wrap justify-content-center gap-2">
+                @for (char c = 'A'; c <= 'Z'; c++)
+                {
+                    bool hasBrands = availableLetters.Contains(c);
+                    if (hasBrands)
+                    {
+                        <a asp-route-letter="@c"
+                           class="btn @(currentLetter == c ? "btn-primary" : "btn-outline-primary") btn-sm rounded-pill px-3">
+                           @c
+                        </a>
+                    }
+                    else
+                    {
+                        <span class="btn btn-outline-secondary btn-sm rounded-pill px-3 opacity-50">@c</span>
+                    }
+                }
+
+                <!-- Phần # (số, ký tự đặc biệt, hoặc không có chữ cái) -->
+                @{
+                    bool hasOther = availableLetters.Contains('#');
+                    if (hasOther)
+                    {
+                        <a asp-route-letter="#"
+                           class="btn @(currentLetter == '#' ? "btn-primary" : "btn-outline-primary") btn-sm rounded-pill px-3">
+                            #
+                        </a>
+                    }
+                    else
+                    {
+                        <span class="btn btn-outline-secondary btn-sm rounded-pill px-3 opacity-50">#</span>
+                    }
+                }
+            </div>
+        </div>
+    </div>
+
+    <!-- Thông báo đang lọc -->
+    @if (isFiltered)
+    {
+        <div class="alert alert-info text-center mb-4">
+            <strong>
+                Đang hiển thị thương hiệu bắt đầu bằng: 
+                <span class="badge bg-primary fs-5">@(currentLetter == '#' ? "Khác (#, số, ký tự đặc biệt)" : currentLetter)</span>
+            </strong>
+            <a asp-route-letter="" class="btn btn-sm btn-outline-danger ms-3">
+                <i class="bi bi-x-circle"></i> Xóa lọc
+            </a>
+        </div>
+    }
+
+    <!-- Danh sách thương hiệu -->
+    <div class="row g-4">
+        @if (!Model.Any())
+        {
+            <div class="col-12 text-center py-5">
+                <p class="text-muted fs-4">Chưa có thương hiệu nào.</p>
+            </div>
+        }
+        else
+        {
+            foreach (var group in brandsByLetter.OrderBy(g => g.Key == '#' ? '{' : g.Key))
+            {
+                // Ẩn nhóm nếu đang lọc và không khớp
+                if (isFiltered && group.Key != currentLetter)
+                    continue;
+
+                <div class="col-12">
+                    <h2 class="letter-heading mt-5 mb-4 ps-3 border-start border-primary border-5 fw-bold">
+                        @(group.Key == '#' ? "Khác (Số & Ký tự đặc biệt)" : group.Key)
+                        <small class="text-muted ms-3">@group.Value.Count thương hiệu</small>
+                    </h2>
+                </div>
+
+                foreach (var item in group.Value)
+                {
+                    <div class="col-lg-3 col-md-4 col-sm-6">
+                        <a asp-controller="SanPhams" asp-action="Index" asp-route-thuongHieuId="@item.Id" class="text-decoration-none">
+                            <div class="card thuong-hieu-card clickable-card h-100 shadow-sm border-0 transition-hover">
+                                <div class="card-header text-center bg-white p-4">
+                                    <img src="@(item.UrlLogo != null ? "/images/ThuongHieu/" + item.UrlLogo : "/images/default-logo.png")"
+                                         class="thuong-hieu-logo img-fluid"
+                                         style="max-height: 90px; object-fit: contain;"
+                                         alt="@item.Ten" />
+                                </div>
+                                <div class="card-body text-center">
+                                    <h5 class="card-title mb-2">@item.Ten</h5>
+                                    <p class="card-text text-muted small">
+                                        @(string.IsNullOrEmpty(item.MoTa) ? "Chưa có mô tả." : item.MoTa.Length > 80 ? item.MoTa.Substring(0, 80) + "..." : item.MoTa)
+                                    </p>
+                                </div>
+
+                                @if (User.IsInRole("Admin"))
+                                {
+                                    <div class="card-footer bg-light border-top-0 d-flex justify-content-center gap-2 py-3">
+                                        <a asp-action="Edit" asp-route-id="@item.Id" class="btn btn-outline-warning btn-sm">
+                                            <i class="bi bi-pencil-square"></i> Sửa
+                                        </a>
+                                        <a asp-action="Delete" asp-route-id="@item.Id" class="btn btn-outline-danger btn-sm">
+                                            <i class="bi bi-trash"></i> Xóa
+                                        </a>
+                                    </div>
+                                }
+                            </div>
+                        </a>
+                    </div>
+                }
+            }
+        }
+    </div>
+</div>
+
+@functions {
+    // Hàm lấy chữ cái đầu tiên (hỗ trợ tiếng Việt có dấu)
+    public static char GetFirstLetter(string text)
+    {
+        if (string.IsNullOrWhiteSpace(text)) return '#';
+
+        var firstChar = RemoveDiacritics(text.Trim()).FirstOrDefault();
+        if (firstChar == '\0') return '#';
+
+        var upper = char.ToUpper(firstChar);
+        if (upper >= 'A' && upper <= 'Z') return upper;
+
+        return '#'; // số, ký tự đặc biệt, hoặc không phải chữ Latin
+    }
+
+    public static string RemoveDiacritics(string text)
+    {
+        if (string.IsNullOrEmpty(text)) return text;
+        var normalized = text.Normalize(System.Text.NormalizationForm.FormD);
+        var sb = new System.Text.StringBuilder();
+        foreach (var c in normalized)
+        {
+            if (System.Globalization.CharUnicodeInfo.GetUnicodeCategory(c) != System.Globalization.UnicodeCategory.NonSpacingMark)
+                sb.Append(c);
+        }
+        return sb.ToString().Normalize(System.Text.NormalizationForm.FormC);
+    }
+}
+
+<style>
+    .transition-hover {
+        transition: all 0.3s ease;
+    }
+    .transition-hover:hover {
+        transform: translateY(-8px);
+        box-shadow: 0 10px 25px rgba(0,0,0,0.15) !important;
+    }
+    .btn-upgrade {
+        animation: pulse 2s infinite;
+    }
+    @@keyframes pulse {
+        0% { box-shadow: 0 0 0 0 rgba(25,135,84,0.4); }
+        70% { box-shadow: 0 0 0 10px rgba(25,135,84,0); }
+        100% { box-shadow: 0 0 0 0 rgba(25,135,84,0); }
+    }
+</style>

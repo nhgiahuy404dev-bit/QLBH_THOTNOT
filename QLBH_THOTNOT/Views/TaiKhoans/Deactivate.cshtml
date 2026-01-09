@@ -1,0 +1,59 @@
+﻿@model QLBH_THOTNOT.Models.TaiKhoan
+
+@{
+    ViewData["Title"] = Model.IsActive ? "Vô hiệu hóa tài khoản" : "Kích hoạt lại tài khoản";
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+}
+
+<div class="container my-5">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card shadow-lg border-@(Model.IsActive ? "danger" : "success")">
+                <div class="card-header bg-@(Model.IsActive ? "danger" : "success") text-white">
+                    <h4 class="mb-0"><i class="fas fa-exclamation-triangle me-2"></i> Xác Nhận Thay Đổi Trạng Thái</h4>
+                </div>
+                <div class="card-body">
+                    @if (Model.IsActive)
+                    {
+                        <p class="lead">Bạn có chắc chắn muốn **VÔ HIỆU HÓA** tài khoản khách hàng này?</p>
+                        <p class="text-danger">Tài khoản này sẽ không thể đăng nhập và thực hiện giao dịch cho đến khi được kích hoạt lại.</p>
+                    }
+                    else
+                    {
+                        <p class="lead">Bạn có chắc chắn muốn **KÍCH HOẠT LẠI** tài khoản khách hàng này?</p>
+                        <p class="text-success">Tài khoản này sẽ có thể đăng nhập và tiếp tục thực hiện giao dịch.</p>
+                    }
+
+                    <hr />
+
+                    <dl class="row">
+                        <dt class="col-sm-4">Tên đăng nhập:</dt>
+                        <dd class="col-sm-8">@Model.TenDangNhap</dd>
+
+                        <dt class="col-sm-4">Họ tên:</dt>
+                        <dd class="col-sm-8">@(Model.HoTen ?? "Chưa cập nhật")</dd>
+
+                        <dt class="col-sm-4">Email:</dt>
+                        <dd class="col-sm-8">@Model.Email</dd>
+
+                        <dt class="col-sm-4">Trạng thái hiện tại:</dt>
+                        <dd class="col-sm-8">
+                            <span class="badge bg-@(Model.IsActive ? "success" : "secondary")">@(Model.IsActive ? "Hoạt động" : "Vô hiệu hóa")</span>
+                        </dd>
+                    </dl>
+                </div>
+                <div class="card-footer d-flex justify-content-between">
+                    <a asp-action="AdminList" class="btn btn-secondary"><i class="fas fa-arrow-left me-2"></i>Hủy</a>
+
+                    <form asp-action="Deactivate" method="post">
+                        <input type="hidden" asp-for="Id" />
+                        <button type="submit" class="btn btn-@(Model.IsActive ? "danger" : "success")">
+                            <i class="fas @(Model.IsActive ? "fa-user-slash" : "fa-user-check") me-2"></i>
+                            @(Model.IsActive ? "Vô Hiệu Hóa" : "Kích Hoạt Lại")
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

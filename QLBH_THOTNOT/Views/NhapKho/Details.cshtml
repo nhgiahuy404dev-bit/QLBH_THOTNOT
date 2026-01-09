@@ -1,0 +1,138 @@
+﻿@model QLBH_THOTNOT.Models.PhieuNhap
+@{
+    ViewData["Title"] = "Chi Tiết Phiếu Nhập " + Model.MaPhieuNhap;
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<link rel="stylesheet" href="~/css/WareHouse_Luxury.css" />
+
+<div class="container py-5">
+
+    <div class="d-flex justify-content-between align-items-center mb-4 no-print">
+        <a asp-action="Index" class="lux-back-btn" style="text-decoration: none; color: #666; font-weight: 600;">
+            <i class="fas fa-arrow-left me-2"></i> Quay lại lịch sử
+        </a>
+        <div>
+            <button onclick="window.print()" class="btn btn-dark rounded-pill px-4 shadow-sm">
+                <i class="fas fa-print me-2"></i> In Phiếu
+            </button>
+        </div>
+    </div>
+
+    <div class="row justify-content-center">
+        <div class="col-lg-10">
+            <div class="wh-card p-0 overflow-hidden">
+
+                <div class="wh-card-header d-flex justify-content-between align-items-center bg-dark text-white p-4">
+                    <div>
+                        <h4 class="mb-0 fw-bold text-gold" style="color: #d4af37;">PHIẾU NHẬP KHO</h4>
+                        <small class="opacity-75">Mã phiếu: @Model.MaPhieuNhap</small>
+                    </div>
+                    <div class="text-end">
+                        <div class="fs-5 fw-bold">@Model.NgayNhap.ToString("dd/MM/yyyy")</div>
+                        <small class="opacity-75">@Model.NgayNhap.ToString("HH:mm")</small>
+                    </div>
+                </div>
+
+                <div class="wh-card-body p-5">
+                    <div class="row mb-5 border-bottom pb-4">
+                        <div class="col-md-6">
+                            <label class="small text-muted fw-bold text-uppercase">Người thực hiện</label>
+                            <div class="d-flex align-items-center mt-2">
+                                <div class="bg-light rounded-circle d-flex align-items-center justify-content-center me-3" style="width: 45px; height: 45px;">
+                                    <i class="fas fa-user-tie text-dark fs-5"></i>
+                                </div>
+                                <div>
+                                    <h6 class="mb-0 fw-bold text-dark">@Model.NguoiNhap</h6>
+                                    <small class="text-muted">Quản trị viên</small>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6 text-md-end mt-3 mt-md-0">
+                            <label class="small text-muted fw-bold text-uppercase">Ghi chú</label>
+                            <p class="mt-2 fst-italic text-dark">
+                                "@(string.IsNullOrEmpty(Model.GhiChu) ? "Không có ghi chú" : Model.GhiChu)"
+                            </p>
+                        </div>
+                    </div>
+
+                    <h6 class="fw-bold text-dark mb-3 text-uppercase border-start border-4 border-warning ps-2">Danh sách hàng hóa</h6>
+                    <div class="table-responsive mb-4">
+                        <table class="table table-hover align-middle border-top">
+                            <thead class="bg-light text-secondary small">
+                                <tr>
+                                    <th class="py-3 border-0">STT</th>
+                                    <th class="py-3 border-0" style="width: 40%;">Sản phẩm</th>
+                                    <th class="py-3 border-0 text-center">Số lượng</th>
+                                    <th class="py-3 border-0 text-end">Giá nhập</th>
+                                    <th class="py-3 border-0 text-end">Thành tiền</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @{
+                                    int i = 1;
+                                }
+                                @foreach (var item in Model.ChiTietPhieuNhaps)
+                                {
+                                    <tr>
+                                        <td class="text-muted ps-3">@i</td>
+                                        <td>
+                                            <div class="d-flex align-items-center">
+                                                <div style="width: 50px; height: 50px; flex-shrink: 0; margin-right: 15px;">
+                                                    <img src="@GetProductImageUrl(item.SanPham?.UrlHinhAnh)"
+                                                         alt="@item.SanPham?.Ten"
+                                                         style="width: 100%; height: 100%; border-radius: 8px; object-fit: cover; border: 1px solid #eee;"
+                                                         loading="lazy"
+                                                         onerror="this.src='/images/default.png'" />
+                                                </div>
+
+                                                <div>
+                                                    <span class="fw-bold text-dark d-block">@item.SanPham?.Ten</span>
+                                                    <small class="text-muted" style="font-size: 0.75rem;">Mã SP: #@item.SanPhamId</small>
+                                                </div>
+                                            </div>
+                                        </td>
+                                        <td class="text-center">
+                                            <span class="badge bg-light text-dark border px-3 py-2 rounded-pill fw-bold">@item.SoLuongNhap</span>
+                                        </td>
+                                        <td class="text-end text-muted">@string.Format("{0:N0}₫", item.GiaNhap)</td>
+                                        <td class="text-end fw-bold text-dark pe-3">@string.Format("{0:N0}₫", item.SoLuongNhap * item.GiaNhap)</td>
+                                    </tr>
+                                    i++;
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <div class="row justify-content-end">
+                        <div class="col-md-5 col-lg-4">
+                            <div class="bg-light p-4 rounded-3">
+                                <div class="d-flex justify-content-between mb-2">
+                                    <span class="text-muted">Tổng số lượng:</span>
+                                    <span class="fw-bold">@Model.ChiTietPhieuNhaps.Sum(x => x.SoLuongNhap)</span>
+                                </div>
+                                <div class="d-flex justify-content-between align-items-center pt-3 border-top border-white">
+                                    <span class="text-uppercase fw-bold text-dark">Tổng chi phí:</span>
+                                    <span class="fs-3 fw-bold text-danger">@string.Format("{0:N0}₫", Model.TongTien)</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="text-center mt-5 pt-4 border-top text-muted small print-only">
+                        <p>Phiếu nhập kho được tạo tự động bởi hệ thống An Giang Food.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    @functions {
+        string GetProductImageUrl(string url)
+        {
+            if (string.IsNullOrEmpty(url)) return "/images/default.png";
+            if (url.StartsWith("/images/SanPham/")) return url;
+            if (url.Contains(".")) return "/images/SanPham/" + url;
+            return "/images/default.png";
+        }
+    }
+</div>

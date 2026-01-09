@@ -1,0 +1,174 @@
+﻿@model QLBH_THOTNOT.Models.GioHang
+@{
+    ViewData["Title"] = "Giỏ Hàng Sang Trọng";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<link rel="stylesheet" href="~/css/Cart.css" />
+
+<div class="container py-5">
+
+    <div class="text-center mb-5">
+        <h1 class="fw-bold" style="font-family: 'Playfair Display', serif;">Giỏ Hàng Của Bạn</h1>
+        <p class="text-muted">Kiểm tra lại các sản phẩm đẳng cấp trước khi thanh toán</p>
+    </div>
+
+    @if (Model.Items.Any())
+    {
+        <div class="row g-5">
+            <div class="col-lg-8">
+                <div class="cart-wrapper">
+                    <div class="cart-header d-none d-md-flex">
+                        <div style="width: 45%;">Sản phẩm</div>
+                        <div style="width: 20%; text-align:center;">Đơn giá</div>
+                        <div style="width: 20%; text-align:center;">Số lượng</div>
+                        <div style="width: 15%; text-align:right;">Xóa</div>
+                    </div>
+
+                    @foreach (var item in Model.Items)
+                    {
+                        <div class="cart-item flex-wrap">
+                            <div class="d-flex align-items-center" style="width: 100%; md:width: 45%; flex-basis: 45%; min-width: 250px;">
+                                <img src="@GetProductImageUrl(item.UrlHinhAnh)" class="cart-img skeleton" loading="lazy" onerror="this.src='/images/default.png'" />
+                                <div class="ms-3">
+                                    <h6>@item.TenSanPham</h6>
+                                    @if (item.GiaGoc.HasValue && item.GiaGoc > item.GiaTaiThoiDiem)
+                                    {
+                                        <small class="text-success bg-light px-2 py-1 rounded">
+                                            Tiết kiệm @string.Format("{0:N0}", (item.GiaGoc - item.GiaTaiThoiDiem) * item.SoLuong)₫
+                                        </small>
+                                    }
+                                </div>
+                            </div>
+
+                            <div class="text-center d-none d-md-block" style="width: 20%;">
+                                <div class="cart-price">@string.Format("{0:N0}", item.GiaTaiThoiDiem)₫</div>
+                                @if (item.GiaGoc.HasValue && item.GiaGoc > item.GiaTaiThoiDiem)
+                                {
+                                    <del class="text-muted small">@string.Format("{0:N0}", item.GiaGoc)₫</del>
+                                }
+                            </div>
+
+                            <div class="d-flex justify-content-center mt-3 mt-md-0" style="width: 20%;">
+                                <div class="qty-control">
+                                    <button class="btn-qty" onclick="updateQty(@item.Id, -1)"><i class="fas fa-minus"></i></button>
+                                    <input type="number" class="qty-input" value="@item.SoLuong" id="qty-@item.Id" readonly />
+                                    <button class="btn-qty" onclick="updateQty(@item.Id, 1)"><i class="fas fa-plus"></i></button>
+                                </div>
+                            </div>
+
+                            <div class="d-flex justify-content-end mt-3 mt-md-0" style="width: 15%;">
+                                <button class="btn-remove remove-from-cart" data-id="@item.Id" title="Xóa">
+                                    <i class="fas fa-times"></i>
+                                </button>
+                            </div>
+                        </div>
+                    }
+                </div>
+
+                <a asp-controller="SanPhams" asp-action="Index" class="btn btn-outline-dark rounded-pill px-4">
+                    <i class="fas fa-arrow-left me-2"></i> Tiếp tục mua sắm
+                </a>
+            </div>
+
+            <div class="col-lg-4">
+                <div class="summary-card">
+                    <h4 class="summary-title">Tóm Tắt Đơn Hàng</h4>
+
+                    <div class="summary-row">
+                        <span>Tạm tính</span>
+                        <span class="fw-bold text-dark">@string.Format("{0:N0}₫", Model.TongTien)</span>
+                    </div>
+                    <div class="summary-row">
+                        <span>Vận chuyển</span>
+                        <span class="text-success">Miễn phí</span>
+                    </div>
+                    <div class="summary-row">
+                        <span>Số lượng</span>
+                        <span>@Model.Items.Sum(i => i.SoLuong) sản phẩm</span>
+                    </div>
+
+                    <div class="summary-total">
+                        <span class="total-text">Tổng cộng</span>
+                        <span class="total-amount">@string.Format("{0:N0}₫", Model.TongTien)</span>
+                    </div>
+
+                    <a asp-action="Checkout" asp-controller="GioHang" class="btn btn-checkout-lux">
+                        TIẾN HÀNH THANH TOÁN <i class="fas fa-long-arrow-alt-right ms-2"></i>
+                    </a>
+
+                    <div class="mt-4 text-center">
+                        <small class="text-muted"><i class="fas fa-lock me-1"></i> Bảo mật thanh toán 100%</small>
+                        <div class="mt-2 opacity-50">
+                            <i class="fab fa-cc-visa fa-2x mx-1"></i>
+                            <i class="fab fa-cc-mastercard fa-2x mx-1"></i>
+                            <i class="fab fa-cc-paypal fa-2x mx-1"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+    else
+    {
+        <div class="text-center py-5">
+            <div class="mb-4">
+                <img src="https://cdni.iconscout.com/illustration/premium/thumb/empty-cart-5521508-4610092.png" width="250" style="opacity: 0.8">
+            </div>
+            <h3 class="text-muted fw-light mb-4">Giỏ hàng của bạn đang trống</h3>
+            <a asp-controller="SanPhams" asp-action="Index" class="btn btn-checkout-lux px-5" style="width: auto;">
+                KHÁM PHÁ NGAY
+            </a>
+        </div>
+    }
+</div>
+
+@section Scripts {
+    <script>
+        // Hàm cập nhật số lượng qua nút +/-
+        function updateQty(itemId, change) {
+            let input = $(`#qty-${itemId}`);
+            let currentQty = parseInt(input.val());
+            let newQty = currentQty + change;
+
+            if (newQty < 1) return; // Không cho giảm dưới 1
+
+            // Gọi AJAX cập nhật
+            $.ajax({
+                url: '/GioHang/UpdateQuantity',
+                type: 'POST',
+                contentType: 'application/json',
+                data: JSON.stringify({ GioHangItemId: itemId, Quantity: newQty }),
+                success: function (res) {
+                    location.reload(); // Reload để tính lại tiền
+                },
+                error: function (xhr) {
+                    alert(xhr.responseJSON?.error || 'Lỗi cập nhật!');
+                }
+            });
+        }
+
+        // Xóa sản phẩm
+        $('.remove-from-cart').on('click', function () {
+            if (!confirm('Xóa sản phẩm này khỏi giỏ hàng?')) return;
+            let itemId = $(this).data('id');
+
+            $.ajax({
+                url: '/GioHang/RemoveFromCart',
+                type: 'POST',
+                contentType: 'application/json',
+                data: JSON.stringify({ GioHangItemId: itemId }),
+                success: function () { location.reload(); },
+                error: function () { alert('Lỗi xóa sản phẩm!'); }
+            });
+        });
+    </script>
+}
+
+@functions {
+    string GetProductImageUrl(string url)
+    {
+        if (string.IsNullOrEmpty(url)) return "/images/default.png";
+        return url.Contains(".") ? (url.StartsWith("/images") ? url : "/images/SanPham/" + url) : "/images/default.png";
+    }
+}

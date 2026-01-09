@@ -1,0 +1,132 @@
+﻿@model QLBH_THOTNOT.Models.DanhGium
+@* Đã đổi tên từ Create.cshtml thành SubmitReview.cshtml *@
+
+@{
+    ViewData["Title"] = "Gửi Đánh Giá Sản Phẩm";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+
+    // Lấy OrderId và SanPhamId/Name từ Controller (Đảm bảo Controller đã set chúng vào ViewData)
+    var orderId = (int?)ViewData["CurrentOrderId"];
+    var sanPhamId = (int)ViewData["CurrentSanPhamId"];
+    var sanPhamName = ViewData["SanPhamName"] as string;
+    var userId = Model.TaiKhoanId;
+}
+
+<style>
+    /* CSS cho ngôi sao (rating) */
+    .rating-container {
+        direction: rtl; /* Bắt đầu từ phải sang trái */
+        unicode-bidi: bidi-override;
+        font-size: 30px;
+        display: inline-block; /* Quan trọng để bao bọc đúng */
+    }
+
+        .rating-container > input {
+            display: none;
+        }
+
+        .rating-container > label {
+            color: #ccc;
+            float: right;
+            cursor: pointer;
+            padding: 0 2px;
+            /* THÊM KÝ TỰ NGÔI SAO VÀO NỘI DUNG */
+            content: '★';
+        }
+
+            /* Đảm bảo nội dung ngôi sao được hiển thị */
+            .rating-container > label:before {
+                content: '★'; /* Ký tự ngôi sao đen */
+            }
+
+        .rating-container > input:checked ~ label:before,
+        .rating-container > input:checked + label:before {
+            color: orange; /* Đổi màu khi đã chọn */
+        }
+
+        .rating-container > label:hover:before,
+        .rating-container > label:hover ~ label:before {
+            color: #ff9900; /* Đổi màu khi hover */
+        }
+</style>
+
+<div class="container my-5">
+    <div class="row justify-content-center">
+        <div class="col-md-6">
+            <h1 class="text-primary">Gửi Đánh Giá</h1>
+            <h4 class="mb-4">Sản phẩm: **@sanPhamName**</h4>
+            <hr />
+
+            <form asp-action="Create" asp-controller="DanhGiums" method="post">
+
+                <div asp-validation-summary="ModelOnly" class="alert alert-danger fw-bold"></div>
+
+                <input type="hidden" asp-for="SanPhamId" value="@sanPhamId" />
+                <input type="hidden" asp-for="TaiKhoanId" value="@userId" />
+
+                <input type="hidden" name="orderId" value="@orderId" />
+                <input type="hidden" asp-for="NgayDanhGia" value="@DateTime.Now" />
+
+                <div class="form-group mb-4">
+                    <label class="control-label fw-bold">⭐ 1. Chọn Điểm Đánh Giá <span class="text-danger">*</span></label>
+                    <div class="rating-container mt-2">
+                        @for (int i = 5; i >= 1; i--)
+                        {
+                            // Logic kiểm tra để giữ trạng thái đã chọn khi submit lỗi
+                            // Mặc định chọn 5 sao nếu Diem là 0 hoặc null
+                            bool isChecked = (Model?.Diem == i) || (Model?.Diem == 0 && i == 5);
+
+                            <input type="radio" id="star@(i)" name="Diem" value="@i" @(isChecked ? "checked" : "") required />
+                            <label for="star@(i)" title="@(i) Sao"></label>
+                        }
+                    </div>
+                    <span asp-validation-for="Diem" class="text-danger small d-block"></span>
+                </div>
+
+                <div class="form-group mb-4">
+                    <label asp-for="BinhLuan" class="control-label fw-bold">📝 2. Bình luận của bạn (Tùy chọn)</label>
+                    <textarea asp-for="BinhLuan" class="form-control" rows="3" placeholder="Chia sẻ cảm nhận về sản phẩm..."></textarea>
+                    <span asp-validation-for="BinhLuan" class="text-danger"></span>
+                </div>
+
+                <div class="form-group mt-4">
+                    <button type="submit" class="btn btn-primary me-2">Gửi Đánh Giá</button>
+
+                    @if (orderId.HasValue)
+                    {
+                        <a asp-action="ReviewOrder"
+                           asp-controller="DanhGiums"
+                           asp-route-orderId="@orderId"
+                           class="btn btn-secondary">
+                            <i class="fas fa-arrow-left"></i> Quay lại chọn sản phẩm
+                        </a>
+                    }
+                    else
+                    {
+                        <a asp-action="Index" class="btn btn-secondary">Quay lại danh sách đánh giá</a>
+                    }
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+
+    <script>
+        // JavaScript để kích hoạt trạng thái checked của ngôi sao
+        document.addEventListener('DOMContentLoaded', function () {
+            const container = document.querySelector('.rating-container');
+            if (container) {
+                const checkedRadio = container.querySelector('input:checked');
+                if (checkedRadio) {
+                    const event = new Event('change');
+                    checkedRadio.dispatchEvent(event);
+                }
+            }
+        });
+    </script>
+}

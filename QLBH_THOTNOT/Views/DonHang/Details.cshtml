@@ -1,0 +1,164 @@
+﻿@model QLBH_THOTNOT.Controllers.DonHangController.DonHangDetailViewModel
+@{
+    ViewData["Title"] = "Chi tiết đơn hàng " + Model.MaDonHang;
+
+    // Logic Timeline
+    int step = 0;
+    if (Model.TrangThai == "Chờ xác nhận") { step = 1; }
+    else if (Model.TrangThai == "Đã xác nhận") { step = 2; }
+    else if (Model.TrangThai == "Đang giao") { step = 3; }
+    else if (Model.TrangThai == "Hoàn thành") { step = 4; }
+    else if (Model.TrangThai == "Hủy") { step = 0; }
+
+    string progressWidth = step switch { 1 => "12%", 2 => "38%", 3 => "63%", 4 => "100%", _ => "0%" };
+}
+
+<link rel="stylesheet" href="~/css/DonHang_IndexvaDetail.css" />
+
+<div class="container my-5">
+
+    <div class="d-flex justify-content-between align-items-center mb-5">
+        <a asp-action="Index" class="lux-back-btn">
+            <i class="fas fa-arrow-left me-2"></i> Quay lại danh sách
+        </a>
+        <div class="text-end">
+            <h4 class="fw-bold mb-0 text-dark">ĐƠN HÀNG <span style="color: var(--lux-gold);">#@Model.MaDonHang</span></h4>
+            <small class="text-muted">Ngày đặt: @Model.NgayDat.ToString("dd/MM/yyyy HH:mm")</small>
+        </div>
+    </div>
+
+    @if (Model.TrangThai != "Hủy")
+    {
+        <div class="lux-timeline-wrapper">
+            <div class="lux-timeline">
+                <div class="lux-timeline-progress" style="width: @progressWidth"></div>
+
+                <div class="lux-step @(step >= 1 ? "active" : "")">
+                    <div class="lux-step-icon"><i class="fas fa-file-invoice"></i></div>
+                    <div class="lux-step-text">Đặt Hàng</div>
+                </div>
+                <div class="lux-step @(step >= 2 ? "active" : "")">
+                    <div class="lux-step-icon"><i class="fas fa-box-open"></i></div>
+                    <div class="lux-step-text">Đã Xác Nhận</div>
+                </div>
+                <div class="lux-step @(step >= 3 ? "active" : "")">
+                    <div class="lux-step-icon"><i class="fas fa-shipping-fast"></i></div>
+                    <div class="lux-step-text">Đang Giao</div>
+                </div>
+                <div class="lux-step @(step >= 4 ? "active" : "")">
+                    <div class="lux-step-icon"><i class="fas fa-check-circle"></i></div>
+                    <div class="lux-step-text">Hoàn Thành</div>
+                </div>
+            </div>
+        </div>
+    }
+    else
+    {
+        <div class="alert alert-danger text-center border-0 shadow-sm rounded-4 mb-5 py-4">
+            <i class="fas fa-times-circle fa-3x mb-3 d-block"></i>
+            <h4 class="fw-bold">ĐƠN HÀNG ĐÃ BỊ HỦY</h4>
+            <p class="mb-0">Đơn hàng này đã bị hủy và quy trình xử lý đã dừng lại.</p>
+        </div>
+    }
+
+    <div class="row g-4">
+
+        <div class="col-lg-8">
+            <div class="lux-detail-card h-100">
+                <div class="lux-card-title">
+                    <i class="fas fa-shopping-bag"></i> Chi Tiết Sản Phẩm
+                </div>
+
+                <div class="lux-product-list">
+                    @foreach (var item in Model.Items)
+                    {
+                        <div class="lux-product-item">
+                            <img src="@GetProductImageUrl(item.UrlHinhAnh)" class="lux-prod-img skeleton" loading="lazy" onerror="this.src='/images/default.png'">
+                            <div class="lux-prod-info flex-grow-1">
+                                <h6>@item.TenSanPham</h6>
+                                <div class="lux-prod-meta">Số lượng: <strong>x@item.SoLuong</strong></div>
+                            </div>
+                            <div class="lux-prod-price">
+                                @string.Format("{0:N0}₫", item.GiaTaiThoiDiem)
+                            </div>
+                        </div>
+                    }
+                </div>
+
+                <div class="mt-4 pt-3 border-top border-light">
+                    <div class="d-flex align-items-start">
+                        <i class="fas fa-sticky-note text-muted me-2 mt-1"></i>
+                        <div>
+                            <span class="fw-bold text-dark">Ghi chú của bạn:</span>
+                            <p class="mb-0 text-muted fst-italic">@(string.IsNullOrEmpty(Model.GhiChu) ? "Không có ghi chú." : Model.GhiChu)</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-4">
+
+            <div class="lux-detail-card">
+
+                <div class="lux-card-title mb-3 border-0 pb-0">
+                    <i class="fas fa-user-circle"></i> Thông Tin Nhận Hàng
+                </div>
+
+                <div class="px-2">
+                    <div class="mb-3">
+                        <small class="text-muted d-block mb-1">Họ tên</small>
+                        <div class="fw-bold fs-6 text-dark">@Model.HoTenNguoiNhan</div>
+                    </div>
+                    <div class="mb-3">
+                        <small class="text-muted d-block mb-1">Số điện thoại</small>
+                        <div class="fw-bold text-dark">@Model.SoDienThoai</div>
+                    </div>
+                    <div class="mb-3">
+                        <small class="text-muted d-block mb-1">Địa chỉ giao hàng</small>
+                        <div class="text-dark" style="line-height: 1.4;">@Model.DiaChiGiaoHang</div>
+                    </div>
+                </div>
+
+                <hr class="my-4 opacity-50">
+
+                <div class="lux-card-title mb-3 border-0 pb-0 pt-0">
+                    <i class="fas fa-receipt"></i> Thanh Toán
+                </div>
+
+                <div class="px-2">
+                    <div class="lux-info-row">
+                        <span class="lux-info-label">Hình thức</span>
+                        <span class="lux-info-val text-truncate" style="max-width: 150px;" title="@Model.PhuongThucGiaoHang">@Model.PhuongThucGiaoHang</span>
+                    </div>
+                    <div class="lux-info-row">
+                        <span class="lux-info-label">Tạm tính</span>
+                        <span class="lux-info-val">@string.Format("{0:N0}₫", Model.TongTien)</span>
+                    </div>
+                    <div class="lux-info-row">
+                        <span class="lux-info-label">Phí vận chuyển</span>
+                        <span class="lux-info-val text-success"><i class="fas fa-check me-1"></i>Miễn phí</span>
+                    </div>
+
+                    <div class="lux-total-section mt-4">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <span class="fw-bold text-dark text-uppercase small">Tổng cộng</span>
+                            <span class="lux-total-price">@string.Format("{0:N0}₫", Model.TongTien)</span>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+</div>
+
+@functions {
+    string GetProductImageUrl(string url)
+    {
+        if (string.IsNullOrEmpty(url)) return "/images/default.png";
+        if (url.StartsWith("/images/SanPham/")) return url;
+        if (url.Contains(".")) return "/images/SanPham/" + url;
+        return "/images/default.png";
+    }
+}

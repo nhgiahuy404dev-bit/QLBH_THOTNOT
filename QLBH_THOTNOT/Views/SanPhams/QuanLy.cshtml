@@ -1,0 +1,102 @@
+﻿@model IEnumerable<QLBH_THOTNOT.Models.SanPham>
+
+@{
+    ViewData["Title"] = "Quản Lý Sản Phẩm";
+    Layout = "~/Views/Shared/_AdminLayout.cshtml"; // <--- BẮT BUỘC DÙNG LAYOUT ADMIN
+}
+
+<div class="container-fluid px-4">
+    <div class="d-flex justify-content-between align-items-center my-4">
+        <h2 class="fw-bold text-dark"><i class="fas fa-box-open me-2 text-warning"></i>Danh Sách Sản Phẩm</h2>
+        <a asp-action="Create" class="btn btn-primary rounded-pill px-4 shadow-sm fw-bold">
+            <i class="fas fa-plus me-2"></i> Thêm Mới
+        </a>
+    </div>
+
+    <div class="card shadow-sm border-0 rounded-4">
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="bg-light text-secondary small text-uppercase">
+                        <tr>
+                            <th class="ps-4 py-3">Sản phẩm</th>
+                            <th>Thương hiệu</th>
+                            <th>Danh mục</th>
+                            <th class="text-end">Giá bán</th>
+                            <th class="text-center">Tồn kho</th>
+                            <th class="text-center">Trạng thái</th>
+                            <th class="text-end pe-4">Thao tác</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var item in Model)
+                        {
+                            <tr>
+                                <td class="ps-4">
+                                    <div class="d-flex align-items-center">
+                                        <img src="@(string.IsNullOrEmpty(item.UrlHinhAnh) ? "/images/default.png" : (item.UrlHinhAnh.StartsWith("/images") ? item.UrlHinhAnh : "/images/SanPham/" + item.UrlHinhAnh))"
+                                             class="rounded-3 border" style="width: 50px; height: 50px; object-fit: cover;">
+                                        <div class="ms-3">
+                                            <div class="fw-bold text-dark">@item.Ten</div>
+                                            <small class="text-muted">ID: #@item.Id</small>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>@item.ThuongHieu?.Ten</td>
+                                <td><span class="badge bg-light text-dark border">@item.DanhMuc?.Ten</span></td>
+                                <td class="text-end">
+                                    <div class="fw-bold text-primary">@string.Format("{0:N0}₫", item.Gia)</div>
+                                    @if (item.GiaGiam.HasValue)
+                                    {
+                                        <small class="text-danger text-decoration-line-through">@string.Format("{0:N0}₫", item.GiaGiam)</small>
+                                    }
+                                </td>
+                                <td class="text-center">
+                                    @if (item.SoLuongTon > 5)
+                                    {
+                                        <span class="badge bg-success bg-opacity-10 text-success px-3 rounded-pill">@item.SoLuongTon</span>
+                                    }
+                                    else if (item.SoLuongTon > 0)
+                                    {
+                                        <span class="badge bg-warning bg-opacity-10 text-warning px-3 rounded-pill">@item.SoLuongTon</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-danger bg-opacity-10 text-danger px-3 rounded-pill">Hết hàng</span>
+                                    }
+                                </td>
+                                <td class="text-center">
+                                    @if (item.LaSanPhamMoi)
+                                    {
+                                        <span class="badge bg-info rounded-pill me-1">New</span>
+                                    }
+                                    @if (item.LaBanChay)
+                                    {
+                                        <span class="badge bg-warning text-dark rounded-pill">Hot</span>
+                                    }
+                                </td>
+                                <td class="text-end pe-4">
+                                    <div class="d-flex justify-content-end gap-2">
+                                        <a asp-controller="NhapKho" asp-action="Create" asp-route-productId="@item.Id"
+                                           class="btn btn-sm btn-outline-primary" title="Nhập kho">
+                                            <i class="fas fa-box-open"></i>
+                                        </a>
+                                        <a asp-action="Edit" asp-route-id="@item.Id"
+                                           class="btn btn-sm btn-outline-warning" title="Sửa">
+                                            <i class="fas fa-edit"></i>
+                                        </a>
+                                        <a asp-action="Delete" asp-route-id="@item.Id"
+                                           class="btn btn-sm btn-outline-danger"
+                                           onclick="return confirm('Bạn có chắc chắn muốn xóa sản phẩm này?');" title="Xóa">
+                                            <i class="fas fa-trash-alt"></i>
+                                        </a>
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>

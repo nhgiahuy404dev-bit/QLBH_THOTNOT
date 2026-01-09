@@ -1,0 +1,80 @@
+﻿@model QLBH_THOTNOT.Models.SanPham
+
+@{
+    var phanTramGiam = 0m;
+    if (Model.GiaGiam.HasValue && Model.Gia > 0)
+    {
+        phanTramGiam = Math.Round((Model.Gia - Model.GiaGiam.Value) / Model.Gia * 100m);
+    }
+
+    string GetImgUrl(string url)
+    {
+        if (string.IsNullOrEmpty(url)) return "/images/default.png";
+        if (url.StartsWith("/images/SanPham/")) return url;
+        if (url.Contains(".")) return "/images/SanPham/" + url;
+        return "/images/default.png";
+    }
+}
+
+<div class="card product-card h-100 border-0 shadow-sm" onclick="window.location.href='/SanPhams/Details/@Model.Id'" style="cursor: pointer;">
+
+    <!-- Badges -->
+    <div class="product-badges position-absolute top-0 start-0 p-2 z-2 d-flex flex-column gap-1">
+        @if (Model.LaSanPhamMoi)
+        {
+            <span class="badge bg-dark rounded-0">New</span>
+        }
+        @if (Model.LaBanChay)
+        {
+            <span class="badge bg-danger rounded-0">Hot</span>
+        }
+        @if (phanTramGiam > 0)
+        {
+            <span class="badge bg-gold text-dark fw-bold rounded-0">-@phanTramGiam%</span>
+        }
+    </div>
+
+    <!-- Ảnh -->
+    <div class="product-img-wrapper position-relative overflow-hidden bg-light rounded-top-3">
+        <img src="@GetImgUrl(Model.UrlHinhAnh)" class="card-img-top product-image" alt="@Model.Ten" loading="lazy" style="height: 250px; object-fit: cover; transition: transform 0.5s;">
+    </div>
+
+    <!-- Body -->
+    <div class="card-body d-flex flex-column pt-3">
+        <div class="text-center mb-1">
+            <small class="text-uppercase text-muted" style="font-size: 0.7rem; letter-spacing: 1px;">
+                @(Model.ThuongHieu?.Ten ?? "An Giang Food")
+            </small>
+        </div>
+        <h6 class="card-title text-center fw-bold text-dark mb-2 text-truncate-2" style="font-family: 'Playfair Display', serif; font-size: 1.1rem; min-height: 2.8rem;">
+            @Model.Ten
+        </h6>
+
+        <div class="price-wrapper text-center mb-3">
+            @if (Model.GiaGiam.HasValue)
+            {
+                <span class="text-muted text-decoration-line-through me-2 small">@string.Format("{0:N0}", Model.Gia)</span>
+                <span class="text-danger fw-bold fs-5">@string.Format("{0:N0}", Model.GiaGiam)₫</span>
+            }
+            else
+            {
+                <span class="text-dark fw-bold fs-5">@string.Format("{0:N0}", Model.Gia)₫</span>
+            }
+        </div>
+
+        <!-- Nút Mua & Tim (NẰM NGOÀI ẢNH - DỄ BẤM) -->
+        <div class="mt-auto d-flex gap-2">
+            <button class="btn btn-dark flex-grow-1 btn-add-cart @(Model.SoLuongTon == 0 ? "disabled" : "")"
+                    onclick="event.stopPropagation(); addToCart(@Model.Id)"
+                    style="font-size: 0.85rem; font-weight: 600;">
+                <i class="fas fa-shopping-bag me-1"></i> @(Model.SoLuongTon == 0 ? "Hết hàng" : "Thêm Giỏ")
+            </button>
+
+            <button class="btn btn-outline-secondary favorite-btn"
+                    onclick="event.stopPropagation(); toggleFavorite(this, @Model.Id)"
+                    style="width: 40px;">
+                <i class="bi bi-heart"></i>
+            </button>
+        </div>
+    </div>
+</div>

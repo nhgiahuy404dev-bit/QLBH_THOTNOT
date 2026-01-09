@@ -1,0 +1,102 @@
+﻿@model QLBH_THOTNOT.Models.ViewModels.KhuyenMaiViewModel
+
+@{
+    ViewData["Title"] = "Flash Sale - Săn Deal Khủng";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<!-- Link CSS -->
+<link rel="stylesheet" href="~/css/KhuyenMai.css" />
+
+<!-- HERO BANNER -->
+<section class="km-hero fade-in-up">
+    <div class="container text-center position-relative z-2">
+        <div class="d-inline-block mb-3">
+            <span class="km-badge"><i class="fas fa-fire me-2"></i>Flash Sale</span>
+        </div>
+        <h1 class="km-title mb-2">Săn Deal <span class="text-gold">Vàng</span></h1>
+        <p class="km-subtitle mb-4">Ưu đãi lên đến 70% cho các tuyệt tác thời gian</p>
+
+        <div class="d-flex justify-content-center gap-3 text-white-50 small">
+            <span><i class="fas fa-check text-gold me-1"></i>Chính hãng 100%</span>
+            <span><i class="fas fa-check text-gold me-1"></i>Bảo hành 5 năm</span>
+            <span><i class="fas fa-check text-gold me-1"></i>Freeship toàn quốc</span>
+        </div>
+    </div>
+</section>
+
+<div class="container py-5">
+    <div class="row g-5">
+        <!-- SIDEBAR FILTER (Ẩn trên mobile) -->
+        <div class="col-lg-3 d-none d-lg-block">
+            <div class="filter-card p-4 sticky-top" style="top: 100px; z-index: 10;">
+                @await Html.PartialAsync("_FilterKM", Model)
+            </div>
+        </div>
+
+        <!-- MAIN CONTENT -->
+        <div class="col-lg-9">
+            <div class="d-flex justify-content-between align-items-center mb-4 pb-2 border-bottom">
+                <h4 class="fw-bold text-dark m-0 font-playfair">
+                    Sản Phẩm Khuyến Mãi <span class="text-gold ms-2">(@Model.SanPhams.Count)</span>
+                </h4>
+                <!-- Mobile Filter Toggle -->
+                <button class="btn btn-outline-dark d-lg-none" type="button" data-bs-toggle="offcanvas" data-bs-target="#filterOffcanvas">
+                    <i class="fas fa-filter me-2"></i> Bộ lọc
+                </button>
+            </div>
+
+            <div id="kmContainer" class="row row-cols-2 row-cols-md-3 g-4">
+                @await Html.PartialAsync("_KhuyenMaiSanPhamList", Model.SanPhams)
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- MOBILE FILTER OFFCANVAS -->
+<div class="offcanvas offcanvas-start" tabindex="-1" id="filterOffcanvas">
+    <div class="offcanvas-header bg-dark text-white">
+        <h5 class="offcanvas-title text-gold font-playfair">Bộ Lọc Sản Phẩm</h5>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="offcanvas"></button>
+    </div>
+    <div class="offcanvas-body">
+        @await Html.PartialAsync("_FilterKM", Model)
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        // AJAX Filter Logic
+        $(document).on('change', 'input[name="thuongHieuId"], input[name="danhMucId"], #sortSelect', function () {
+            const th = $('input[name="thuongHieuId"]:checked').val() || '';
+            const dm = $('input[name="danhMucId"]:checked').val() || '';
+            const s = $('#sortSelect').val() || '';
+
+            // Cập nhật URL không reload
+            const url = `/KhuyenMais/Filter?thuongHieuId=${th}&danhMucId=${dm}&sort=${s}`;
+            history.replaceState({}, '', `/KhuyenMais?thuongHieuId=${th}&danhMucId=${dm}&sort=${s}`);
+
+            // Hiệu ứng loading mờ
+            $('#kmContainer').css('opacity', '0.5');
+
+            $.get(url, function (html) {
+                $('#kmContainer').html(html).css('opacity', '1');
+            });
+        });
+
+        // Add to Cart Function (Dùng lại logic trang chủ)
+        function addToCart(id) {
+            fetch('/SanPhams/AddToCart', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'RequestVerificationToken': $('input[name="__RequestVerificationToken"]').val()
+                },
+                body: JSON.stringify({ sanPhamId: id, quantity: 1 })
+            })
+            .then(r => r.json())
+            .then(data => alert('Đã thêm vào giỏ hàng!'))
+            .catch(e => window.location.href = '/Account/Login');
+        }
+    </script>
+}

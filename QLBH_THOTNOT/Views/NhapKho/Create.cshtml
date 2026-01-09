@@ -1,0 +1,275 @@
+﻿@{
+    ViewData["Title"] = "Nhập Kho Sản Phẩm";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    var sanPhams = ViewBag.SanPhams as dynamic;
+    var selectedProductId = ViewBag.SelectedProductId;
+}
+
+<link rel="stylesheet" href="~/css/WareHouse_Luxury.css" />
+
+<div class="container py-5">
+    <div class="d-flex justify-content-between align-items-center mb-5">
+        <div>
+            <h2 class="fw-bold text-dark mb-1" style="font-family: 'Playfair Display', serif;">QUẢN LÝ NHẬP KHO</h2>
+            <p class="text-muted mb-0">Tạo phiếu nhập để cập nhật số lượng tồn kho</p>
+        </div>
+        <a asp-action="Index" class="btn btn-outline-dark rounded-pill px-4 fw-bold">
+            <i class="fas fa-history me-2"></i> Lịch sử nhập
+        </a>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-lg-4">
+            <div class="wh-card">
+                <div class="wh-card-header">
+                    <i class="fas fa-box-open me-2"></i> Chọn Sản Phẩm
+                </div>
+                <div class="wh-card-body">
+                    <div class="wh-select-container">
+                        <div class="wh-preview-box">
+                            <img id="productPreviewImg" src="/images/default.png" class="wh-preview-img" alt="Preview">
+                        </div>
+                        <div class="flex-grow-1">
+                            <label class="form-label fw-bold text-muted small">SẢN PHẨM</label>
+                            <select id="sanPhamSelect" class="form-select form-select-lg shadow-none border-secondary" onchange="updateProductPreview()">
+                                @foreach (var sp in sanPhams)
+                                {
+                                    <option value="@sp.Id" data-img="@sp.UrlHinhAnh" data-stock="@sp.SoLuongTon">
+                                        @sp.Ten (Tồn: @sp.SoLuongTon)
+                                    </option>
+                                }
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="row g-3 mb-4">
+                        <div class="col-6">
+                            <label class="form-label fw-bold text-muted small">SỐ LƯỢNG</label>
+                            <input type="number" id="soLuongInput" class="form-control form-control-lg text-center fw-bold" value="1" min="1">
+                        </div>
+                        <div class="col-6">
+                            <label class="form-label fw-bold text-muted small">GIÁ NHẬP</label>
+                            <input type="number" id="giaNhapInput" class="form-control form-control-lg text-end fw-bold" value="0" step="1000">
+                        </div>
+                    </div>
+
+                    <button onclick="addItem()" class="btn-wh-add">
+                        <i class="fas fa-plus-circle me-2"></i> Thêm vào phiếu
+                    </button>
+
+                    <div class="mt-4 text-center">
+                        <small class="text-muted fst-italic" style="font-size: 0.85rem;">
+                            <i class="fas fa-info-circle text-warning me-1"></i>
+                            Sản phẩm đã chọn sẽ được thêm vào danh sách bên phải.
+                        </small>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-8">
+            <div class="wh-card">
+                <div class="wh-card-header">
+                    <span><i class="fas fa-clipboard-list me-2"></i> Chi Tiết Phiếu Nhập</span>
+                    <span class="badge bg-warning text-dark rounded-pill px-3" id="itemCount">0 mặt hàng</span>
+                </div>
+
+                <div class="wh-card-body d-flex flex-column">
+                    <div class="wh-table-wrapper table-responsive" style="max-height: 400px; overflow-y: auto;">
+                        <table class="wh-table">
+                            <thead class="sticky-top">
+                                <tr>
+                                    <th style="width: 40%;">Sản phẩm</th>
+                                    <th class="text-center" style="width: 15%;">SL</th>
+                                    <th class="text-end" style="width: 20%;">Giá nhập</th>
+                                    <th class="text-end" style="width: 20%;">Thành tiền</th>
+                                    <th class="text-center" style="width: 5%;"></th>
+                                </tr>
+                            </thead>
+                            <tbody id="tableBody">
+                                <tr id="emptyRow">
+                                    <td colspan="5" class="text-center text-muted py-5">
+                                        <i class="fas fa-inbox fa-3x mb-3 opacity-25"></i>
+                                        <p class="mb-0">Danh sách trống</p>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-bold text-muted small">GHI CHÚ</label>
+                        <textarea id="ghiChu" class="form-control bg-light border-0" rows="2" placeholder="Nhập ghi chú cho phiếu nhập..."></textarea>
+                    </div>
+
+                    <div class="wh-total-section">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <span class="wh-total-label">Tổng tiền phiếu nhập</span>
+                            <span class="wh-total-price" id="totalAmount">0đ</span>
+                        </div>
+                    </div>
+
+                    <div class="mt-4 text-end">
+                        <button onclick="submitPhieuNhap()" class="btn-wh-save">
+                            <i class="fas fa-save me-2"></i> LƯU PHIẾU & NHẬP KHO
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    let items = [];
+
+    document.addEventListener('DOMContentLoaded', function() {
+        updateProductPreview();
+
+        var preSelectedId = '@selectedProductId';
+        if (preSelectedId) {
+            var selectBox = document.getElementById('sanPhamSelect');
+            if (selectBox) {
+                selectBox.value = preSelectedId;
+                updateProductPreview();
+                setTimeout(() => {
+                    document.getElementById('soLuongInput').focus();
+                    document.getElementById('soLuongInput').select();
+                }, 300);
+            }
+        }
+    });
+
+    function updateProductPreview() {
+        const select = document.getElementById('sanPhamSelect');
+        const imgPreview = document.getElementById('productPreviewImg');
+        if(select.selectedIndex >= 0) {
+            const selectedOption = select.options[select.selectedIndex];
+            let imgUrl = selectedOption.getAttribute('data-img') || '/images/default.png';
+            if (!imgUrl.startsWith('/images') && !imgUrl.startsWith('http')) {
+                imgUrl = '/images/SanPham/' + imgUrl;
+            }
+            imgPreview.src = imgUrl;
+        }
+    }
+
+    function addItem() {
+        const spSelect = document.getElementById('sanPhamSelect');
+        const spId = spSelect.value;
+        const spTenFull = spSelect.options[spSelect.selectedIndex].text;
+        const spTen = spTenFull.split(' (Tồn:')[0];
+        const spImg = document.getElementById('productPreviewImg').src;
+
+        const sl = parseInt(document.getElementById('soLuongInput').value);
+        const gia = parseFloat(document.getElementById('giaNhapInput').value);
+
+        if (isNaN(sl) || sl <= 0) { alert("Số lượng phải > 0"); return; }
+        if (isNaN(gia) || gia < 0) { alert("Giá nhập không hợp lệ"); return; }
+
+        const existItem = items.find(x => x.SanPhamId == spId);
+        if (existItem) {
+            existItem.SoLuong += sl;
+            existItem.GiaNhap = gia;
+        } else {
+            items.push({ SanPhamId: spId, Ten: spTen, Img: spImg, SoLuong: sl, GiaNhap: gia });
+        }
+        renderTable();
+
+        document.getElementById('soLuongInput').value = 1;
+        document.getElementById('soLuongInput').focus();
+    }
+
+    // --- HÀM RENDER BẢNG (CÓ Ô INPUT ĐỂ SỬA) ---
+    function renderTable() {
+        const tbody = document.getElementById('tableBody');
+        tbody.innerHTML = '';
+        let total = 0;
+
+        if (items.length === 0) {
+            tbody.innerHTML = `<tr id="emptyRow"><td colspan="5" class="text-center text-muted py-5"><i class="fas fa-inbox fa-3x mb-3 opacity-25"></i><p class="mb-0">Danh sách trống</p></td></tr>`;
+            document.getElementById('itemCount').innerText = '0 mặt hàng';
+            document.getElementById('totalAmount').innerText = '0đ';
+            return;
+        }
+
+        items.forEach((item, index) => {
+            const thanhTien = item.SoLuong * item.GiaNhap;
+            total += thanhTien;
+
+            const row = `
+                <tr>
+                    <td>
+                        <div class="wh-product-info">
+                            <img src="${item.Img}" class="wh-thumb">
+                            <span class="fw-bold">${item.Ten}</span>
+                        </div>
+                    </td>
+                    <td style="width: 100px;">
+                        <input type="number" class="wh-input-edit" value="${item.SoLuong}" min="1"
+                               onchange="updateItem(${index}, this.value, ${item.GiaNhap})">
+                    </td>
+                    <td class="text-end" style="width: 120px;">
+                        <input type="number" class="wh-input-edit text-end" value="${item.GiaNhap}" min="0" step="1000"
+                               onchange="updateItem(${index}, ${item.SoLuong}, this.value)">
+                    </td>
+                    <td class="text-end fw-bold" style="color: var(--wh-primary);">
+                        ${thanhTien.toLocaleString('vi-VN')}đ
+                    </td>
+                    <td class="text-center">
+                        <button onclick="removeItem(${index})" class="btn-wh-del" title="Xóa">
+                            <i class="fas fa-times"></i>
+                        </button>
+                    </td>
+                </tr>
+            `;
+            tbody.innerHTML += row;
+        });
+
+        document.getElementById('itemCount').innerText = items.length + ' mặt hàng';
+        document.getElementById('totalAmount').innerText = total.toLocaleString('vi-VN') + 'đ';
+    }
+
+    // --- HÀM CẬP NHẬT KHI SỬA INPUT TRÊN BẢNG ---
+    function updateItem(index, newQty, newPrice) {
+        const qty = parseInt(newQty);
+        const price = parseFloat(newPrice);
+
+        if (qty > 0 && price >= 0) {
+            items[index].SoLuong = qty;
+            items[index].GiaNhap = price;
+        } else {
+            alert("Dữ liệu không hợp lệ!");
+        }
+        renderTable(); // Vẽ lại bảng để cập nhật thành tiền và tổng
+    }
+
+    function removeItem(index) {
+        items.splice(index, 1);
+        renderTable();
+    }
+
+    function submitPhieuNhap() {
+        if (items.length === 0) { alert("Vui lòng chọn sản phẩm!"); return; }
+        if (!confirm("Xác nhận nhập kho?")) return;
+
+        const data = {
+            GhiChu: document.getElementById('ghiChu').value,
+            ChiTiets: items
+        };
+
+        fetch('/NhapKho/Create', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(data)
+        })
+        .then(r => r.json())
+        .then(res => {
+            if (res.success) {
+                alert(res.message);
+                window.location.href = '/NhapKho/QuanLy';
+            } else {
+                alert(res.message);
+            }
+        });
+    }
+</script>

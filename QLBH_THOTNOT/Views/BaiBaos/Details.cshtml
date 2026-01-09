@@ -1,0 +1,105 @@
+﻿@model QLBH_THOTNOT.Models.BaiBao
+@using Microsoft.AspNetCore.Authorization
+@{
+    ViewData["Title"] = Model?.TieuDe ?? "Chi Tiết Bài Viết";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<!-- Link CSS riêng cho trang chi tiết bài báo -->
+<link rel="stylesheet" href="~/css/BaiBao_Details.css" />
+
+<!-- Progress Bar đọc bài -->
+<div class="scroll-progress-container">
+    <div class="scroll-progress-bar" id="myBar"></div>
+</div>
+
+<div class="article-container">
+
+    <!-- 1. HEADER BÀI VIẾT (Magazine Style) -->
+    <header class="article-header text-center fade-in-up">
+        <div class="article-meta mb-3">
+            <span class="meta-item text-gold fw-bold text-uppercase letter-spacing-2">Tin tức & Sự kiện</span>
+            <span class="meta-separator">•</span>
+            <span class="meta-item">@Model.NgayDang.ToString("dd 'tháng' MM, yyyy")</span>
+        </div>
+
+        <h1 class="article-title font-playfair display-4 fw-bold mb-4">@Model.TieuDe</h1>
+
+        <div class="author-info d-flex align-items-center justify-content-center gap-2 mb-5">
+            <div class="author-avatar rounded-circle bg-dark text-white d-flex align-items-center justify-content-center fw-bold fs-5">
+                @(Model.TaiKhoan?.TenDangNhap?.FirstOrDefault().ToString().ToUpper() ?? "A")
+            </div>
+            <div class="text-start">
+                <p class="mb-0 small text-muted text-uppercase ls-1">Tác giả</p>
+                <p class="mb-0 fw-bold">@(Model.TaiKhoan?.HoTen ?? Model.TaiKhoan?.TenDangNhap ?? "Admin")</p>
+            </div>
+        </div>
+    </header>
+
+    <!-- 2. HÌNH ẢNH CHÍNH (Featured Image) -->
+    <div class="article-featured-image mb-5 fade-in-up delay-1">
+        <img src="@(string.IsNullOrEmpty(Model.UrlHinhAnh) ? "/images/default-news.jpg" : $"/images/BaiBao/{Model.UrlHinhAnh}")"
+             alt="@Model.TieuDe"
+             class="img-fluid w-100 shadow-lg rounded-3"
+             onerror="this.src='/images/default.png'">
+    </div>
+
+    <!-- 3. NỘI DUNG BÀI VIẾT -->
+    <div class="row justify-content-center fade-in-up delay-2">
+        <div class="col-lg-8 col-md-10">
+            <article class="article-content font-roboto">
+                <!-- Drop cap cho ký tự đầu tiên -->
+                <div class="content-body">
+                    @Html.Raw(Model.NoiDung)
+                </div>
+            </article>
+
+            <!-- Chữ ký / Kết bài -->
+            <div class="article-footer mt-5 pt-4 border-top border-light text-center">
+                <i class="fas fa-gem text-gold fa-2x mb-3"></i>
+                <p class="text-muted fst-italic">"Thời gian là thứ xa xỉ nhất mà chúng ta sở hữu."</p>
+
+                <!-- Share buttons (Demo) -->
+                <div class="share-buttons mt-4">
+                    <span class="fw-bold me-3 small text-uppercase">Chia sẻ:</span>
+                    <a href="#" class="btn btn-outline-dark btn-sm rounded-circle me-2"><i class="fab fa-facebook-f"></i></a>
+                    <a href="#" class="btn btn-outline-dark btn-sm rounded-circle me-2"><i class="fab fa-twitter"></i></a>
+                    <a href="#" class="btn btn-outline-dark btn-sm rounded-circle"><i class="fab fa-linkedin-in"></i></a>
+                </div>
+            </div>
+
+            <!-- Navigation -->
+            <div class="navigation-area d-flex justify-content-between align-items-center mt-5">
+                <a asp-action="Index" class="btn btn-link text-dark text-decoration-none fw-bold">
+                    <i class="fas fa-long-arrow-alt-left me-2"></i> Quay lại danh sách
+                </a>
+
+                @if (Context.Session.GetString("VaiTro") == "Admin" || User.IsInRole("Admin"))
+                {
+                    <div class="admin-actions">
+                        <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-gold rounded-pill px-4 me-2 shadow-sm">
+                            <i class="fas fa-pen-nib me-2"></i>Chỉnh sửa
+                        </a>
+                        <form asp-action="Delete" asp-route-id="@Model.Id" class="d-inline" onsubmit="return confirm('Bạn có chắc muốn xóa bài viết này?');">
+                            <button type="submit" class="btn btn-outline-danger rounded-pill px-4">
+                                <i class="fas fa-trash-alt"></i>
+                            </button>
+                        </form>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        // Thanh tiến trình đọc bài
+        window.onscroll = function() {
+            var winScroll = document.body.scrollTop || document.documentElement.scrollTop;
+            var height = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+            var scrolled = (winScroll / height) * 100;
+            document.getElementById("myBar").style.width = scrolled + "%";
+        };
+    </script>
+}

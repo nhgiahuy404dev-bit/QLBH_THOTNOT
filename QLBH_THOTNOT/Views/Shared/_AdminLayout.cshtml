@@ -1,0 +1,154 @@
+﻿@using System.Security.Claims
+@inject QLBH_THOTNOT.Data.ApplicationDbContext DbContext
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - Admin An Giang Food</title>
+
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="~/css/AdminLayout.css" asp-append-version="true" />
+
+    @await RenderSectionAsync("Styles", required: false)
+</head>
+<body>
+    @{
+        // LOGIC TRUY VẤN DỮ LIỆU USER (CHỈ CHẠY 1 LẦN)
+        var currentUserId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+        var adminUser = currentUserId != null ? await DbContext.TaiKhoans.FindAsync(currentUserId) : null;
+
+        string adminName = adminUser?.HoTen ?? adminUser?.TenDangNhap ?? "Quản trị viên";
+        string adminAvatarFile = adminUser?.UrlHinhAnh;
+
+        // Tính toán URL Avatar động (nếu ảnh DB null)
+        string initials = string.IsNullOrEmpty(adminUser?.HoTen)
+        ? (adminUser?.TenDangNhap?.Substring(0, 1) ?? "A")
+        : string.Join("+", adminUser.HoTen.Split(' ').Select(n => n.Length > 0 ? n.Substring(0, 1) : ""));
+
+        string avatarSource = string.IsNullOrEmpty(adminAvatarFile)
+        ? $"https://ui-avatars.com/api/?name={initials}&background=random&color=fff&size=40&rounded=true&font-size=0.5"
+        : $"/images/avatars/{adminAvatarFile}";
+    }
+
+    <div id="wrapper">
+
+        <div id="sidebar-wrapper">
+            <div class="sidebar-heading">
+                <div class="d-flex align-items-center gap-2">
+                    <i class="fas fa-crown text-warning fs-4"></i>
+                    <span class="brand-text">GOLDEN ADMIN</span>
+                </div>
+            </div>
+            <a asp-controller="Admin" asp-action="Index" class="list-group-item list-group-item-action @(IsActive("Admin"))">
+                <i class="fas fa-th-large"></i> Tổng Quan
+            </a>
+            <div class="list-group list-group-flush mt-3">
+                <a asp-controller="ThongKe" asp-action="Index" class="list-group-item list-group-item-action @(IsActive("ThongKe"))">
+                    <i class="fas fa-chart-line"></i> Dashboard
+                </a>
+
+                <small class="text-uppercase text-muted fw-bold px-4 mt-3 mb-2" style="font-size: 0.75rem;">Quản lý Cửa Hàng</small>
+
+                <a asp-controller="SanPhams" asp-action="QuanLy" class="list-group-item list-group-item-action @(IsActive("SanPhams"))">
+                    <i class="fas fa-box-open"></i> Sản Phẩm
+                </a>
+                <a asp-controller="ThuongHieux" asp-action="QuanLy"
+                   class="list-group-item list-group-item-action @(IsActive("ThuongHieux"))">
+                    <i class="fas fa-tags"></i> Thương hiệu
+                </a>
+
+                <a asp-controller="DonHang" asp-action="QuanLy" class="list-group-item list-group-item-action @(IsActive("DonHang"))">
+                    <i class="fas fa-shopping-cart"></i> Đơn Hàng
+                </a>
+
+                <a asp-controller="NhapKho" asp-action="QuanLy" class="list-group-item list-group-item-action @(IsActive("NhapKho"))">
+                    <i class="fas fa-warehouse"></i> Nhập Kho
+                </a>
+
+                <small class="text-uppercase text-muted fw-bold px-4 mt-3 mb-2" style="font-size: 0.75rem;">Hệ Thống</small>
+
+                <a asp-controller="TaiKhoans" asp-action="AdminList" class="list-group-item list-group-item-action @(IsActive("TaiKhoans"))">
+                    <i class="fas fa-users"></i> Tài Khoản
+                </a>
+
+                <a asp-controller="BaiBaos" asp-action="QuanLy" class="list-group-item list-group-item-action @(IsActive("BaiBaos"))">
+                    <i class="fas fa-newspaper"></i> Tin Tức
+                </a>
+                <a asp-controller="Video" asp-action="Index" class="list-group-item list-group-item-action @(IsActive("Video"))">
+                    <i class="fas fa-video"></i> Video
+                </a>
+                <a asp-controller="LienHes" asp-action="QuanLy" class="list-group-item list-group-item-action @(IsActive("LienHes"))">
+                    <i class="fas fa-headset"></i> Hỗ Trợ KH
+                </a>
+
+                <a asp-controller="Home" asp-action="Index" class="list-group-item list-group-item-action mt-4 text-warning" style="border: 1px dashed #d4af37;">
+                    <i class="fas fa-home"></i> Về Trang Chủ Web
+                </a>
+            </div>
+        </div>
+        <div id="page-content-wrapper">
+
+            <nav class="admin-navbar">
+                <div class="toggle-btn" id="menu-toggle">
+                    <i class="fas fa-bars"></i>
+                </div>
+
+                <div class="admin-profile">
+                    <div class="position-relative me-3 cursor-pointer">
+                        <i class="fas fa-bell fs-5 text-secondary"></i>
+                        <span class="position-absolute top-0 start-100 translate-middle badge border border-light rounded-circle bg-danger p-1">
+                            <span class="visually-hidden">New alerts</span>
+                        </span>
+                    </div>
+
+                    <div class="dropdown">
+                        <a href="#" class="d-flex align-items-center text-decoration-none dropdown-toggle text-dark" id="dropdownUser" data-bs-toggle="dropdown" aria-expanded="false">
+                            <img src="@avatarSource" alt="Admin" class="admin-avatar me-2" style="background: #ccc;">
+                            <span class="fw-bold d-none d-md-block">Xin chào, @adminName</span>
+                        </a>
+                        <ul class="dropdown-menu dropdown-menu-end shadow border-0" aria-labelledby="dropdownUser">
+                            <li><a class="dropdown-item" asp-controller="TaiKhoans" asp-action="Profile">Hồ sơ</a></li>
+                            <li><a class="dropdown-item" href="#">Cài đặt</a></li>
+                            <li><hr class="dropdown-divider"></li>
+                            <li><a class="dropdown-item text-danger" asp-controller="Account" asp-action="Logout">Đăng xuất</a></li>
+                        </ul>
+                    </div>
+                </div>
+            </nav>
+
+            <div class="admin-container">
+                @RenderBody()
+            </div>
+
+            <footer class="bg-white text-center py-3 mt-auto border-top">
+                <small class="text-muted">&copy; 2025 An Giang Food Admin System</small>
+            </footer>
+        </div>
+    </div>
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+
+    <script>
+        $("#menu-toggle").click(function(e) {
+            e.preventDefault();
+            $("#wrapper").toggleClass("toggled");
+        });
+    </script>
+
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>
+
+@functions {
+    string IsActive(string controller)
+    {
+        var routeController = ViewContext.RouteData.Values["controller"]?.ToString();
+        if (string.Equals(controller, routeController, StringComparison.OrdinalIgnoreCase))
+        {
+            return "active";
+        }
+        return "";
+    }
+}

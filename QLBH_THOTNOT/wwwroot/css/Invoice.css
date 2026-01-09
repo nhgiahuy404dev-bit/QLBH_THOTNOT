@@ -1,0 +1,250 @@
+﻿/* === LUXURY INVOICE THEME === */
+@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;600;700&family=Montserrat:wght@400;500;600&display=swap');
+
+:root {
+    --inv-gold: #d4af37;
+    --inv-black: #1a1a1a;
+    --inv-gray: #f9f9f9;
+}
+
+body {
+    background-color: #555; /* Nền tối để làm nổi bật tờ giấy trắng khi xem trên màn hình */
+    font-family: 'Montserrat', sans-serif;
+    padding: 40px 0;
+    margin: 0;
+}
+
+.invoice-wrapper {
+    max-width: 850px;
+    margin: 0 auto;
+    background: #fff;
+    padding: 50px;
+    box-shadow: 0 15px 40px rgba(0,0,0,0.3);
+    position: relative;
+    overflow: hidden;
+    /* Viền kép sang trọng */
+    border: 1px solid #e0e0e0;
+    outline: 2px solid #fff;
+    outline-offset: -10px;
+}
+
+/* Watermark logo chìm */
+.watermark {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 60%;
+    opacity: 0.03;
+    pointer-events: none;
+    z-index: 0;
+}
+
+.invoice-content {
+    position: relative;
+    z-index: 1;
+    border: 2px solid var(--inv-gold); /* Viền vàng bao quanh nội dung */
+    padding: 40px;
+}
+
+/* Header */
+.inv-header {
+    text-align: center;
+    margin-bottom: 40px;
+    border-bottom: 2px double #eee;
+    padding-bottom: 20px;
+}
+
+.inv-logo {
+    max-width: 150px;
+    margin-bottom: 10px;
+}
+
+.inv-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 32px;
+    font-weight: 700;
+    color: var(--inv-black);
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    margin: 10px 0;
+}
+
+.inv-subtitle {
+    font-size: 14px;
+    color: #666;
+    margin-bottom: 5px;
+}
+
+/* Info Grid */
+.inv-info-grid {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 40px;
+    gap: 40px;
+}
+
+.inv-col h5 {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--inv-gold);
+    text-transform: uppercase;
+    border-bottom: 1px solid var(--inv-gold);
+    padding-bottom: 5px;
+    margin-bottom: 15px;
+}
+
+.inv-row {
+    display: flex;
+    margin-bottom: 8px;
+    font-size: 14px;
+}
+
+.inv-label {
+    width: 100px;
+    color: #888;
+    font-weight: 500;
+}
+
+.inv-val {
+    flex: 1;
+    color: #333;
+    font-weight: 600;
+}
+
+/* Table */
+.inv-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-bottom: 30px;
+}
+
+    .inv-table thead th {
+        background-color: var(--inv-black);
+        color: var(--inv-gold);
+        text-transform: uppercase;
+        font-size: 12px;
+        padding: 12px;
+        letter-spacing: 1px;
+    }
+
+    .inv-table tbody td {
+        padding: 15px 12px;
+        border-bottom: 1px solid #eee;
+        font-size: 14px;
+        color: #444;
+    }
+
+    .inv-table tbody tr:last-child td {
+        border-bottom: 2px solid var(--inv-gold);
+    }
+
+.inv-total-section {
+    display: flex;
+    justify-content: flex-end;
+    margin-top: 20px;
+}
+
+.inv-total-box {
+    width: 300px;
+}
+
+.inv-total-row {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 10px;
+    font-size: 14px;
+}
+
+.inv-final-total {
+    font-size: 20px;
+    font-weight: 700;
+    color: #c0392b;
+    border-top: 1px solid #ddd;
+    padding-top: 10px;
+    margin-top: 10px;
+}
+
+/* Footer */
+.inv-footer {
+    text-align: center;
+    margin-top: 60px;
+    font-size: 13px;
+    color: #888;
+    font-style: italic;
+}
+
+.inv-thank-you {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 24px;
+    color: var(--inv-gold);
+    margin-bottom: 10px;
+    font-weight: 600;
+}
+
+/* Print Control */
+.no-print {
+    text-align: center;
+    margin-top: 30px;
+}
+
+.btn-print {
+    background: var(--inv-gold);
+    color: #fff;
+    border: none;
+    padding: 12px 30px;
+    font-weight: 600;
+    border-radius: 50px;
+    cursor: pointer;
+    text-decoration: none;
+    display: inline-block;
+    box-shadow: 0 5px 15px rgba(212, 175, 55, 0.4);
+    transition: 0.3s;
+}
+
+    .btn-print:hover {
+        background: #b39020;
+        color: #fff;
+        transform: translateY(-2px);
+    }
+
+.btn-home {
+    background: transparent;
+    color: #fff;
+    border: 1px solid #fff;
+    padding: 12px 30px;
+    font-weight: 600;
+    border-radius: 50px;
+    cursor: pointer;
+    text-decoration: none;
+    display: inline-block;
+    margin-left: 15px;
+    transition: 0.3s;
+}
+
+    .btn-home:hover {
+        background: rgba(255,255,255,0.1);
+    }
+
+@media print {
+    body {
+        background-color: #fff;
+        padding: 0;
+    }
+
+    .invoice-wrapper {
+        box-shadow: none;
+        margin: 0;
+        max-width: 100%;
+        border: none;
+        outline: none;
+    }
+
+    .no-print {
+        display: none;
+    }
+    /* Ép buộc in màu nền */
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+}

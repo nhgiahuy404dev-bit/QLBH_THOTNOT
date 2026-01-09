@@ -1,0 +1,135 @@
+﻿@model QLBH_THOTNOT.Models.RegisterViewModel
+@{
+    ViewData["Title"] = "Đăng Ký";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<link rel="stylesheet" href="~/css/Auth.css" />
+
+<div class="auth-page-wrapper">
+    <div class="auth-container animate__animated animate__fadeInUp">
+
+        <!-- 1. FORM BÊN TRÁI -->
+        <div class="auth-form-side">
+            <div class="auth-box">
+                <div class="text-center mb-4">
+                    <h1 class="auth-title">Đăng Ký Thành Viên</h1>
+                    <p class="auth-subtitle">Trở thành khách hàng thân thiết của An Giang Food</p>
+                </div>
+
+                <form asp-action="Register" method="post">
+                    @if (!ViewData.ModelState.IsValid)
+                    {
+                        <div class="alert alert-danger text-center">
+                            <i class="fas fa-exclamation-triangle me-2"></i>
+                            <div asp-validation-summary="All" class="d-inline-block text-start"></div>
+                        </div>
+                    }
+
+                    <div class="row g-2">
+                        <div class="col-md-6">
+                            <div class="form-floating mb-3">
+                                <input asp-for="TenDangNhap" class="form-control" placeholder="User" required />
+                                <label>Tên đăng nhập</label>
+                                <span asp-validation-for="TenDangNhap" class="text-danger small"></span>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-floating mb-3">
+                                <input asp-for="HoTen" class="form-control" placeholder="Name" required />
+                                <label>Họ và tên</label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="form-floating mb-3">
+                        <input asp-for="DiaChi" class="form-control" placeholder="Address" />
+                        <label>Địa chỉ</label>
+                        <span asp-validation-for="DiaChi" class="text-danger small"></span>
+                    </div>
+
+                    <div class="form-floating mb-3">
+                        <input asp-for="Email" class="form-control" placeholder="Email" required />
+                        <label>Email</label>
+                        <span asp-validation-for="Email" class="text-danger small"></span>
+                    </div>
+
+                    <!-- MẬT KHẨU + ĐO ĐỘ MẠNH -->
+                    <div class="form-floating mb-1">
+                        <input asp-for="MatKhau" type="password" class="form-control" id="password" placeholder="Pass" onkeyup="checkStrength()" required />
+                        <label>Mật khẩu</label>
+                        <span asp-validation-for="MatKhau" class="text-danger small"></span>
+                    </div>
+                    <div class="password-strength mb-1">
+                        <div class="strength-bar" id="strength-bar"></div>
+                    </div>
+                    <div id="strength-text" class="strength-text text-muted mb-3">Độ mạnh: Chưa nhập</div>
+
+                    <div class="form-floating mb-3">
+                        <input asp-for="XacNhanMatKhau" type="password" class="form-control" placeholder="Confirm" required />
+                        <label>Xác nhận mật khẩu</label>
+                        <span asp-validation-for="XacNhanMatKhau" class="text-danger small"></span>
+                    </div>
+
+                    <div class="form-floating mb-3">
+                        <input asp-for="SoDienThoai" class="form-control" placeholder="Phone" required />
+                        <label>Số điện thoại</label>
+                    </div>
+
+                    <!-- === Ô NHẬP MÃ ADMIN (Không dùng asp-for) === -->
+                    <!-- === Ô NHẬP MÃ ADMIN === -->
+                    <div class="form-floating mb-4">
+                        <input asp-for="MaAdmin" class="form-control" placeholder="Admin Code" />
+                        <label><i class="fas fa-shield-alt me-2 text-warning"></i>Mã Admin (Nếu có)</label>
+                        <span asp-validation-for="MaAdmin" class="text-danger small"></span>
+                    </div>
+                    <!-- ============================================ -->
+
+                    <button type="submit" class="btn-auth shadow-sm">Đăng Ký Ngay</button>
+                </form>
+
+                <div class="auth-footer">
+                    <p class="text-muted mb-2">Đã có tài khoản?</p>
+                    <a href="/Account/Login" class="text-uppercase letter-spacing-1">Đăng nhập ngay</a>
+                </div>
+            </div>
+        </div>
+
+        <!-- 2. ẢNH BÊN PHẢI -->
+        <div class="auth-image-side" style="background-image: url('/images/banner/banner2.png');">
+            <div class="auth-overlay">
+                <div class="quote-box">
+                    <h2>Tinh Hoa Đất An Giang</h2>
+                    <p>"Thưởng thức hương vị ngọt ngào từ vùng đất Bảy Núi."</p>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        function checkStrength() {
+            const val = document.getElementById('password').value;
+            const bar = document.getElementById('strength-bar');
+            const text = document.getElementById('strength-text');
+            let score = 0;
+
+            if (val.length > 6) score++;
+            if (val.match(/[A-Z]/)) score++;
+            if (val.match(/[0-9]/)) score++;
+            if (val.match(/[^a-zA-Z0-9]/)) score++;
+
+            const colors = ['#ddd', '#ef4444', '#eab308', '#3b82f6', '#22c55e'];
+            const labels = ['Chưa nhập', 'Yếu', 'Trung bình', 'Khá', 'Rất mạnh'];
+            const widths = ['0%', '25%', '50%', '75%', '100%'];
+
+            bar.style.width = widths[score];
+            bar.style.backgroundColor = colors[score];
+            text.innerText = `Độ mạnh: ${labels[score]}`;
+            text.style.color = colors[score];
+        }
+    </script>
+}

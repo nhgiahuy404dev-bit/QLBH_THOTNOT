@@ -1,0 +1,122 @@
+﻿@model IEnumerable<QLBH_THOTNOT.Models.PhieuNhap>
+@{
+    ViewData["Title"] = "Lịch Sử Nhập Kho";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+
+    // Tính toán thống kê nhanh
+    var totalSlips = Model.Count();
+    var totalSpent = Model.Sum(x => x.TongTien);
+    var totalItems = Model.Sum(x => x.ChiTietPhieuNhaps.Count);
+}
+
+<link rel="stylesheet" href="~/css/WareHouse_Luxury.css" />
+
+<div class="container py-5">
+
+    <div class="d-flex justify-content-between align-items-center mb-5">
+        <div>
+            <h2 class="fw-bold text-dark mb-1" style="font-family: 'Playfair Display', serif;">LỊCH SỬ NHẬP KHO</h2>
+            <p class="text-muted mb-0">Theo dõi biến động hàng hóa và chi phí nhập hàng</p>
+        </div>
+    </div>
+
+    <div class="wh-stats-container">
+        <div class="wh-stat-card">
+            <div class="wh-stat-info">
+                <h3>@totalSlips</h3>
+                <p>Phiếu nhập</p>
+            </div>
+            <div class="wh-stat-icon">
+                <i class="fas fa-file-invoice"></i>
+            </div>
+        </div>
+
+        <div class="wh-stat-card" style="border-left-color: #c0392b;">
+            <div class="wh-stat-info">
+                <h3 style="color: #c0392b;">@string.Format("{0:N0}₫", totalSpent)</h3>
+                <p>Tổng chi phí</p>
+            </div>
+            <div class="wh-stat-icon" style="color: #c0392b; background: rgba(192, 57, 43, 0.1);">
+                <i class="fas fa-coins"></i>
+            </div>
+        </div>
+
+        <div class="wh-stat-card" style="border-left-color: #2c3e50;">
+            <div class="wh-stat-info">
+                <h3>@totalItems</h3>
+                <p>Lần nhập hàng</p>
+            </div>
+            <div class="wh-stat-icon" style="color: #2c3e50; background: rgba(44, 62, 80, 0.1);">
+                <i class="fas fa-boxes"></i>
+            </div>
+        </div>
+    </div>
+
+    @if (!Model.Any())
+    {
+        <div class="text-center py-5">
+            <i class="fas fa-warehouse fa-4x text-muted opacity-25 mb-3"></i>
+            <h5 class="text-muted">Chưa có dữ liệu nhập kho</h5>
+            <a asp-action="Create" class="btn btn-link text-decoration-none fw-bold">Tạo phiếu nhập đầu tiên ngay</a>
+        </div>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="wh-index-table">
+                <thead>
+                    <tr>
+                        <th class="ps-4">Mã Phiếu</th>
+                        <th>Thời Gian Nhập</th>
+                        <th>Người Nhập</th>
+                        <th class="text-center">Số Lượng SP</th>
+                        <th>Ghi Chú</th>
+                        <th class="text-end pe-4">Tổng Tiền</th>
+                        <th class="text-center">Chi Tiết</th>
+
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in Model)
+                    {
+                        <tr>
+                            <td class="ps-4">
+                                <span class="wh-code">#@item.MaPhieuNhap</span>
+                            </td>
+                            <td>
+                                <div class="wh-date">@item.NgayNhap.ToString("dd/MM/yyyy")</div>
+                                <div class="wh-time">@item.NgayNhap.ToString("HH:mm")</div>
+                            </td>
+                            <td>
+                                <div class="d-flex align-items-center">
+                                    <div class="bg-light rounded-circle d-flex align-items-center justify-content-center me-2" style="width: 35px; height: 35px;">
+                                        <i class="fas fa-user text-secondary"></i>
+                                    </div>
+                                    <span class="fw-bold text-dark">@item.NguoiNhap</span>
+                                </div>
+                            </td>
+                            <td class="text-center">
+                                <span class="wh-badge-items">
+                                    @item.ChiTietPhieuNhaps.Count() loại
+                                </span>
+                            </td>
+                            <td>
+                                <span class="text-muted fst-italic small text-truncate d-block" style="max-width: 200px;">
+                                    @(string.IsNullOrEmpty(item.GhiChu) ? "---" : item.GhiChu)
+                                </span>
+                            </td>
+                            <td class="text-end pe-4">
+                                <span class="wh-total-amount">@string.Format("{0:N0}₫", item.TongTien)</span>
+                            </td>
+                            <td class="text-center">
+                                <a asp-action="Details" asp-route-id="@item.Id" class="btn btn-sm btn-light border rounded-circle shadow-sm text-primary" title="Xem chi tiết">
+                                    <i class="fas fa-eye"></i>
+                                </a>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>

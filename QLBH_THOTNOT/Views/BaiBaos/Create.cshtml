@@ -1,0 +1,149 @@
+﻿@model QLBH_THOTNOT.Models.BaiBao
+
+@{
+    ViewData["Title"] = "Viết Bài Mới";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="container my-5 luxury-container">
+    <!-- Breadcrumb & Header -->
+    <div class="d-flex align-items-center justify-content-between mb-4">
+        <div class="d-flex align-items-center gap-3">
+            <a asp-action="Index" class="btn btn-light rounded-circle shadow-sm" style="width: 45px; height: 45px; display: flex; align-items: center; justify-content: center;">
+                <i class="fas fa-arrow-left text-dark"></i>
+            </a>
+            <h2 class="fw-bold m-0 text-dark">Viết Bài Báo Mới</h2>
+        </div>
+    </div>
+
+    <div class="card border-0 shadow-lg rounded-4 overflow-hidden">
+        <div class="card-body p-5">
+            <form asp-action="Create" enctype="multipart/form-data">
+                <div asp-validation-summary="ModelOnly" class="alert alert-danger rounded-3 mb-4"></div>
+
+                <div class="row g-5">
+                    <!-- CỘT TRÁI: NỘI DUNG CHÍNH -->
+                    <div class="col-lg-8 border-end-lg">
+                        <div class="mb-4">
+                            <label asp-for="TieuDe" class="form-label fw-bold text-dark">Tiêu đề bài viết <span class="text-danger">*</span></label>
+                            <input asp-for="TieuDe" class="form-control form-control-lg rounded-3 shadow-sm" placeholder="Nhập tiêu đề hấp dẫn..." required />
+                            <span asp-validation-for="TieuDe" class="text-danger small"></span>
+                        </div>
+
+                        <div class="mb-4">
+                            <label asp-for="NoiDung" class="form-label fw-bold text-dark">Nội dung chi tiết</label>
+                            <!-- Dùng Textarea lớn, có thể tích hợp CKEditor sau này -->
+                            <textarea asp-for="NoiDung" class="form-control rounded-3 shadow-sm" rows="15" placeholder="Viết nội dung bài báo ở đây..."></textarea>
+                            <span asp-validation-for="NoiDung" class="text-danger small"></span>
+                        </div>
+                    </div>
+
+                    <!-- CỘT PHẢI: CẤU HÌNH & ẢNH -->
+                    <div class="col-lg-4">
+                        <!-- Ảnh đại diện -->
+                        <div class="mb-4">
+                            <label class="form-label fw-bold text-dark">Ảnh bìa bài viết</label>
+                            <div class="card border-2 border-dashed rounded-4 bg-light text-center position-relative overflow-hidden group-hover-effect" style="height: 250px;">
+                                <div class="d-flex flex-column align-items-center justify-content-center h-100 p-3" id="uploadPlaceholder">
+                                    <i class="fas fa-cloud-upload-alt fa-3x text-muted mb-3"></i>
+                                    <span class="text-muted fw-medium">Kéo thả hoặc click để tải ảnh</span>
+                                    <small class="text-muted mt-1">(JPG, PNG, GIF - Max 5MB)</small>
+                                </div>
+                                <img id="previewImg" class="position-absolute top-0 start-0 w-100 h-100 object-fit-cover d-none" />
+                                <input type="file" name="imageFile" id="imageFile" class="position-absolute top-0 start-0 w-100 h-100 opacity-0 cursor-pointer" accept="image/*" />
+                            </div>
+                            <div id="fileError" class="text-danger small mt-2 text-center"></div>
+                        </div>
+
+                        <!-- Thông tin khác -->
+                        <div class="p-4 bg-light rounded-4 border border-light">
+                            <h6 class="fw-bold mb-3"><i class="fas fa-info-circle me-2 text-gold"></i>Thông tin xuất bản</h6>
+
+                            <div class="mb-3">
+                                <label class="form-label small text-muted fw-bold">Ngày đăng</label>
+                                <input asp-for="NgayDang" class="form-control rounded-3" type="date" value="@DateTime.Now.ToString("yyyy-MM-dd")" />
+                                <span asp-validation-for="NgayDang" class="text-danger small"></span>
+                            </div>
+
+                            <div class="mb-3">
+                                <label class="form-label small text-muted fw-bold">Tác giả</label>
+                                <select asp-for="TaiKhoanId" class="form-select rounded-3" asp-items="ViewBag.TaiKhoanId"></select>
+                            </div>
+                        </div>
+
+                        <!-- Nút hành động -->
+                        <div class="d-grid gap-2 mt-4">
+                            <button type="submit" class="btn btn-gold btn-lg rounded-pill shadow-sm fw-bold">
+                                <i class="fas fa-paper-plane me-2"></i> Đăng Bài
+                            </button>
+                            <a asp-action="Index" class="btn btn-outline-secondary rounded-pill fw-bold">Hủy bỏ</a>
+                        </div>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+    <!-- TinyMCE CDN -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/tinymce/6.8.2/tinymce.min.js" referrerpolicy="origin"></script>
+    <script>
+        // Initialize TinyMCE
+        tinymce.init({
+            selector: 'textarea#NoiDung',
+            height: 500,
+            plugins: 'image link lists media table help wordcount',
+            toolbar: 'undo redo | formatselect | bold italic backcolor | alignleft aligncenter alignright alignjustify | bullist numlist outdent indent | removeformat | image link | help',
+            content_style: 'body { font-family:Helvetica,Arial,sans-serif; font-size:14px }',
+            images_upload_url: '/BaiBaos/UploadImage', // Placeholder for now, or just allow URL
+            automatic_uploads: true,
+            file_picker_types: 'image',
+             // Basic image picker setup (optional, can be expanded later)
+            file_picker_callback: function (cb, value, meta) {
+                var input = document.createElement('input');
+                input.setAttribute('type', 'file');
+                input.setAttribute('accept', 'image/*');
+                input.onchange = function () {
+                    var file = this.files[0];
+                    var reader = new FileReader();
+                    reader.onload = function () {
+                        var id = 'blobid' + (new Date()).getTime();
+                        var blobCache =  tinymce.activeEditor.editorUpload.blobCache;
+                        var base64 = reader.result.split(',')[1];
+                        var blobInfo = blobCache.create(id, file, base64);
+                        blobCache.add(blobInfo);
+                        cb(blobInfo.blobUri(), { title: file.name });
+                    };
+                    reader.readAsDataURL(file);
+                };
+                input.click();
+            }
+        });
+
+        // Preview Image Script
+        document.getElementById('imageFile').addEventListener('change', function(e) {
+            const file = e.target.files[0];
+            const preview = document.getElementById('previewImg');
+            const placeholder = document.getElementById('uploadPlaceholder');
+            const error = document.getElementById('fileError');
+
+            if(file) {
+                if(file.size > 5*1024*1024) {
+                    error.textContent = 'File quá lớn (Max 5MB)';
+                    this.value = '';
+                    return;
+                }
+                error.textContent = '';
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    preview.src = e.target.result;
+                    preview.classList.remove('d-none');
+                    placeholder.classList.add('d-none');
+                }
+                reader.readAsDataURL(file);
+            }
+        });
+    </script>

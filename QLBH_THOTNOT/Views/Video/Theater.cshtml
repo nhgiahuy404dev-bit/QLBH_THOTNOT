@@ -1,0 +1,131 @@
+﻿@model QLBH_THOTNOT.Models.Video // Model là video đang xem
+@{
+    ViewData["Title"] = "Rạp Chiếu Phim - " + (ViewBag.CurrentVideo?.TieuDe ?? "Video");
+    // Sử dụng Layout khách hàng để có Header/Footer
+    Layout = "~/Views/Shared/_Layout.cshtml";
+
+    var currentVideo = ViewBag.CurrentVideo as QLBH_THOTNOT.Models.Video;
+    var playlist = ViewBag.Playlist as List<QLBH_THOTNOT.Models.Video>;
+    bool isAdmin = User.IsInRole("Admin");
+
+    // Lấy link embed an toàn (do đã xử lý trong Controller)
+    string embedUrl = currentVideo?.UrlYouTube ?? "https://www.youtube.com/embed/dQw4w9WgXcQ"; // Fallback Rickroll
+}
+
+<style>
+    /* Cinematic Styles */
+    .cinema-bg {
+        background-color: #2c3e50; /* Xanh đen */
+        padding: 40px 0;
+        margin-top: -30px; /* Kéo lên sát header */
+    }
+
+    .main-player-wrapper {
+        position: relative;
+        padding-bottom: 56.25%; /* Tỷ lệ 16:9 */
+        height: 0;
+        overflow: hidden;
+        border-radius: 12px;
+        box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+    }
+
+        .main-player-wrapper iframe {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+        }
+
+    /* Playlist */
+    .playlist-wrapper {
+        max-height: 700px;
+        overflow-y: auto;
+        background: #f8f9fa;
+        border-radius: 12px;
+        border: 1px solid #eee;
+    }
+
+    .playlist-item {
+        padding: 10px;
+        cursor: pointer;
+        transition: background-color 0.2s;
+        border-bottom: 1px solid #f0f0f0;
+    }
+
+        .playlist-item:hover {
+            background-color: #fff8e1;
+        }
+
+        .playlist-item.active {
+            background-color: #d4af37; /* Gold */
+            color: white;
+        }
+
+            .playlist-item.active * {
+                color: white !important;
+            }
+
+    .video-thumb {
+        width: 80px;
+        height: 55px;
+        object-fit: cover;
+        border-radius: 6px;
+    }
+</style>
+
+<div class="cinema-bg">
+    <div class="container">
+        <div class="row g-4">
+
+            <!-- CỘT CHÍNH: VIDEO PLAYER (8/12) -->
+            <div class="col-lg-8">
+                <div class="main-player-wrapper">
+                    <iframe src="@embedUrl" allowfullscreen></iframe>
+                </div>
+
+                <!-- Thông tin Video -->
+                <div class="mt-4 p-3 bg-white rounded-lg shadow-sm">
+                    <h3 class="fw-bold text-dark mb-2">@currentVideo?.TieuDe</h3>
+                    <p class="text-muted small">
+                        @currentVideo?.MoTa
+                    </p>
+                    @if (isAdmin)
+                    {
+                        <div class="d-flex justify-content-end gap-2">
+                            <a asp-controller="Video" asp-action="Edit" asp-route-id="@currentVideo?.Id" class="btn btn-sm btn-outline-warning">Sửa</a>
+                            <a asp-controller="Video" asp-action="Delete" asp-route-id="@currentVideo?.Id" class="btn btn-sm btn-outline-danger" onclick="return confirm('Xóa video này?');">Xóa</a>
+                        </div>
+                    }
+                </div>
+            </div>
+
+            <!-- CỘT PHỤ: PLAYLIST (4/12) -->
+            <div class="col-lg-4">
+                <div class="playlist-wrapper">
+                    <div class="p-3 bg-dark text-white fw-bold border-bottom rounded-top-2">Danh Sách Phát</div>
+
+                    @if (playlist != null && playlist.Any())
+                    {
+                        @foreach (var video in playlist)
+                        {
+                            <a href="@Url.Action("Theater", new { id = video.Id })"
+                               class="playlist-item d-flex align-items-center text-decoration-none @(video.Id == currentVideo?.Id ? "active" : "")">
+                                <img src="https://img.youtube.com/vi/@(video.UrlYouTube.Split('/').Last())/default.jpg" class="video-thumb me-3" alt="@video.TieuDe">
+                                <div class="flex-grow-1">
+                                    <h6 class="mb-0 fw-bold text-dark" style="font-size: 0.9rem;">@video.TieuDe</h6>
+                                    <small class="text-muted">@video.MoTa?.Substring(0, Math.Min(30, video.MoTa.Length)).Trim()</small>
+                                </div>
+                                <i class="fas fa-play small ms-2"></i>
+                            </a>
+                        }
+                    }
+                    else
+                    {
+                        <div class="text-center p-4 text-muted small">Không có video nào.</div>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

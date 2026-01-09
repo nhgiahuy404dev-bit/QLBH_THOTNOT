@@ -1,0 +1,348 @@
+﻿@model QLBH_THOTNOT.Models.TaiKhoan
+@{
+    ViewData["Title"] = "Trang Cá Nhân";
+    Layout = "~/Views/Shared/_Layout.cshtml"; // Layout Khách hàng
+
+    // 1. Lấy danh sách đơn hàng
+    var allOrders = Model.GioHangs.Where(g => g.NgayDat != null).OrderByDescending(g => g.NgayDat).ToList();
+
+    // 2. LOGIC RANDOM ẢNH BÌA SANG TRỌNG (LUXURY)
+    var luxuryCovers = new List<string>
+    {
+        "https://images.unsplash.com/photo-1495366691023-cc4eadcc2d7e?q=80&w=1600&auto=format&fit=crop",
+        "https://images.unsplash.com/photo-1614164185128-e4ec99c436d7?q=80&w=1600&auto=format&fit=crop",
+        "https://images.unsplash.com/photo-1559583985-c80d8ad9b29f?q=80&w=1600&auto=format&fit=crop",
+        "https://images.unsplash.com/photo-1617317376997-8748e6862c01?q=80&w=1600&auto=format&fit=crop",
+        "https://images.unsplash.com/photo-1507679799987-c73779587ccf?q=80&w=1600&auto=format&fit=crop",
+        "https://images.unsplash.com/photo-1469334031218-e382a71b716b?q=80&w=1600&auto=format&fit=crop"
+    };
+    var random = new Random();
+    var currentCover = luxuryCovers[random.Next(luxuryCovers.Count)];
+
+
+    // 3. LOGIC AVATAR ONLINE (FINAL VÀ ĐÚNG PATH)
+    string initials = string.IsNullOrEmpty(Model.HoTen) ?
+                        (Model.TenDangNhap.Length > 1 ? Model.TenDangNhap.Substring(0, 1) : "U") :
+                        string.Join("+", Model.HoTen.Split(' ').Select(n => n.Length > 0 ? n.Substring(0, 1) : ""));
+
+    string fallbackAvatarUrl = $"https://ui-avatars.com/api/?name={initials}&background=random&color=fff&size=168&rounded=true&font-size=0.5";
+
+    // Nguồn ảnh động: Ưu tiên ảnh upload (ghép path), nếu không thì dùng fallback
+    string avatarSource = string.IsNullOrEmpty(Model.UrlHinhAnh)
+        ? fallbackAvatarUrl
+        : $"/images/avatars/{Model.UrlHinhAnh}";
+
+
+    // 4. HÀM RENDER ĐƠN HÀNG (Giữ nguyên)
+    Func<List<QLBH_THOTNOT.Models.GioHang>, object> RenderOrderList = @<text>
+    @{
+        var orders = item;
+    }
+    @if (orders == null || !orders.Any())
+    {
+            <div class="text-center py-5 bg-white rounded shadow-sm mt-3">
+                <img src="https://deo.shopeemobile.com/shopee/shopee-pcmall-live-sg/assets/5fafbb923393b712b96488590b8f781d.png" width="100">
+                <p class="text-muted mt-3">Chưa có đơn hàng.</p>
+                <a href="/SanPhams" class="btn btn-solid-primary">Mua Sắm Ngay</a>
+            </div>
+    }
+    else
+    {
+        foreach (var order in orders)
+        {
+                <div class="order-card mt-3">
+                    <div class="order-header">
+                        <div class="shop-info">
+                            <i class="fas fa-store me-2"></i> An Giang Food Mall
+                            <span class="mall-badge">Mall</span>
+                        </div>
+                        <div class="order-status-text">
+                            <i class="fas fa-truck me-1"></i> @order.TrangThai.ToUpper()
+                        </div>
+                    </div>
+
+                    <div class="order-body" onclick="window.location='@Url.Action("InDonHang", "GioHang", new { id = order.Id })'">
+                        @foreach (var prod in order.Items)
+                        {
+                            <div class="order-item-row">
+                                <img src="@GetProductImageUrl(prod.UrlHinhAnh)" class="item-img" alt="@prod.TenSanPham" onerror="this.src='/images/default.png'" />
+                                <div class="item-info-col">
+                                    <div class="item-name">@prod.TenSanPham</div>
+                                    <div class="item-meta">Phân loại: Chính hãng</div>
+                                    <div class="item-meta">x@(prod.SoLuong)</div>
+                                </div>
+                                <div class="item-price-col">
+                                    <div class="current-price">@string.Format("{0:N0}₫", prod.GiaTaiThoiDiem)</div>
+                                </div>
+                            </div>
+                        }
+                    </div>
+
+                    <div class="order-footer">
+                        <div class="total-payment">
+                            Thành tiền: <span class="total-number">@string.Format("{0:N0}₫", order.TongTien)</span>
+                        </div>
+
+                        <div class="order-actions">
+                            @if (order.TrangThai == "Chờ xác nhận")
+                            {
+                                <form asp-action="HuyDonHang" method="post" class="d-inline" onsubmit="return confirm('Bạn muốn hủy đơn này?')">
+                                    <input type="hidden" name="orderId" value="@order.Id" />
+                                    <button class="btn btn-outlined">Hủy Đơn Hàng</button>
+                                </form>
+                            }
+
+                            @if (order.TrangThai == "Hoàn thành" || order.TrangThai == "Hủy")
+                            {
+                                <form asp-controller="GioHang" asp-action="MuaLai" method="post" class="d-inline">
+                                    <input type="hidden" name="orderId" value="@order.Id" />
+                                    <button type="submit" class="btn btn-solid-primary">Mua Lại</button>
+                                </form>
+                            }
+                            @if (order.TrangThai == "Hoàn thành")
+                            {
+                                // Đã sử dụng ReviewOrder để chuyển sang trang chọn/xem sản phẩm cần đánh giá
+                                // Giữ nguyên ReviewOrder Action để xử lý trường hợp đơn hàng có NHIỀU sản phẩm.
+                                <a href="@Url.Action("ReviewOrder", "DanhGiums", new { orderId = order.Id })" class="btn btn-solid-primary">
+                                    <i class="fas fa-star me-1"></i> Đánh Giá Sản Phẩm
+                                </a>
+                            }
+                            <a href="@Url.Action("Create", "LienHes", new { orderCode = order.MaDonHang })" class="btn btn-outlined text-decoration-none">
+                                Liên Hệ Shop
+                            </a>
+
+                            <a href="@Url.Action("InDonHang", "GioHang", new { id = order.Id })" class="btn btn-outlined text-decoration-none">
+                                Xem Chi Tiết
+                            </a>
+                        </div>
+                    </div>
+                </div>
+        }
+    }
+    </text>;
+}
+
+<link rel="stylesheet" href="~/css/TaiKhoan.css" asp-append-version="true" />
+
+<div style="background-color: #f0f2f5; min-height: 100vh;">
+
+    <div class="fb-profile-header">
+        <div class="fb-cover-container">
+            <img src="@currentCover" class="fb-cover-img" alt="Luxury Cover">
+
+            <button class="fb-edit-cover-btn">
+                <i class="fas fa-camera me-2"></i> Chỉnh sửa ảnh bìa
+            </button>
+        </div>
+
+        <div class="fb-profile-info-row">
+            <div class="fb-avatar-wrapper">
+                <form id="avatarForm" asp-action="UpdateProfile" method="post" enctype="multipart/form-data">
+                    <input type="hidden" asp-for="Id" />
+                    <img src="@avatarSource"
+                         class="fb-avatar-img" id="avatarPreview"
+                         style="@(string.IsNullOrEmpty(Model.UrlHinhAnh) ? "border: 3px solid #ccc; padding: 5px; object-fit: contain;" : "")">
+
+                    <label for="avatarInput" class="fb-camera-circle">
+                        <i class="fas fa-camera"></i>
+                    </label>
+                    <input type="file" id="avatarInput" name="avatarFile" class="d-none" onchange="document.getElementById('avatarForm').submit()">
+                </form>
+            </div>
+
+            <div class="fb-name-col">
+                <h1 class="fb-fullname">@(Model.HoTen ?? Model.TenDangNhap)</h1>
+                <p class="fb-bio">@Model.Email</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="container" style="max-width: 1000px;">
+        <div class="row g-3">
+
+            <div class="col-md-4">
+                <div class="bg-white p-3 rounded shadow-sm mb-3">
+                    <h5 class="fw-bold mb-3">Giới thiệu</h5>
+
+                    <ul class="list-unstyled">
+                        <li class="mb-3 d-flex align-items-start">
+                            <i class="fas fa-user text-secondary mt-1 me-3 fs-5" style="width: 20px;"></i>
+                            <div>
+                                <small class="text-muted d-block">Họ và tên</small>
+                                <span class="fw-bold">@(Model.HoTen ?? "Chưa cập nhật")</span>
+                            </div>
+                        </li>
+                        <li class="mb-3 d-flex align-items-start">
+                            <i class="fas fa-phone text-secondary mt-1 me-3 fs-5" style="width: 20px;"></i>
+                            <div>
+                                <small class="text-muted d-block">Số điện thoại</small>
+                                <span>@(Model.SoDienThoai ?? "Chưa cập nhật")</span>
+                            </div>
+                        </li>
+                        <li class="mb-3 d-flex align-items-start">
+                            <i class="fas fa-map-marker-alt text-secondary mt-1 me-3 fs-5" style="width: 20px;"></i>
+                            <div>
+                                <small class="text-muted d-block">Địa chỉ giao hàng</small>
+                                <span>@(Model.DiaChi ?? "Chưa cập nhật")</span>
+                            </div>
+                        </li>
+                        <li class="mb-3 d-flex align-items-start">
+                            <i class="fas fa-envelope text-secondary mt-1 me-3 fs-5" style="width: 20px;"></i>
+                            <div>
+                                <small class="text-muted d-block">Email</small>
+                                <span>@Model.Email</span>
+                            </div>
+                        </li>
+                    </ul>
+
+                    <button class="btn btn-secondary w-100 fw-bold" data-bs-toggle="modal" data-bs-target="#editInfoModal">
+                        Chỉnh sửa chi tiết
+                    </button>
+                </div>
+
+                <div class="bg-white p-3 rounded shadow-sm">
+                    <h5 class="fw-bold mb-3">Sản phẩm đã yêu thích (@Model.YeuThiches.Count)</h5>
+                    @if (!Model.YeuThiches.Any())
+                    {
+                        <div class="text-center p-3 text-muted small">
+                            <i class="fas fa-heart-broken fa-2x mb-2"></i>
+                            <p>Bạn chưa thêm sản phẩm nào vào danh sách yêu thích.</p>
+                        </div>
+                    }
+                    else
+                    {
+                        @* Thay thế hiển thị bằng list cuộn gọn gàng *@
+                        <div class="list-group list-group-flush" style="max-height: 250px; overflow-y: auto;">
+                            @foreach (var fav in Model.YeuThiches)
+                            {
+                                <div class="list-group-item d-flex align-items-center p-2 border-bottom-0">
+                                    @* Liên kết chi tiết sản phẩm *@
+                                    <a href="/SanPhams/Details/@fav.SanPhamId" class="d-flex align-items-center flex-grow-1 text-decoration-none text-dark">
+                                        <img src="@GetProductImageUrl(fav.SanPham?.UrlHinhAnh)"
+                                                                  style="width: 45px; height: 45px; object-fit: cover;"
+                                                                  class="rounded-sm me-3 border">
+                                        <div class="flex-grow-1">
+                                            <span class="d-block small fw-bold text-truncate" title="@fav.SanPham?.Ten">@fav.SanPham?.Ten</span>
+                                            <small class="text-danger fw-bold">@string.Format("{0:N0}₫", fav.SanPham?.GiaGiam ?? fav.SanPham?.Gia)</small>
+                                        </div>
+                                    </a>
+
+                                    @* Nút xóa yêu thích *@
+                                    <form asp-action="RemoveFavorite" asp-controller="TaiKhoan" method="post" class="d-inline ms-1" onsubmit="return confirm('Bạn muốn bỏ yêu thích sản phẩm này?')">
+                                        @Html.AntiForgeryToken()
+                                        <input type="hidden" name="sanPhamId" value="@fav.SanPhamId" />
+                                        <button type="submit" class="btn btn-sm btn-outline-danger border-0 p-0" title="Bỏ yêu thích">
+                                            <i class="fas fa-trash-alt small"></i>
+                                        </button>
+                                    </form>
+                                </div>
+                            }
+                        </div>
+                    }
+                </div>
+            </div>
+
+            <div class="col-md-8">
+
+                <div class="bg-white rounded shadow-sm">
+                    <div class="shopee-tabs-wrapper position-static rounded-top">
+                        <ul class="nav shopee-nav-tabs" role="tablist">
+                            <li class="shopee-nav-item active" data-bs-toggle="tab" data-bs-target="#tab-all">
+                                <span class="shopee-tab-icon"><i class="fas fa-file-alt"></i></span>Tất cả
+                            </li>
+                            <li class="shopee-nav-item" data-bs-toggle="tab" data-bs-target="#tab-wait">
+                                <span class="shopee-tab-icon"><i class="fas fa-wallet"></i></span>Chờ xác nhận
+                                @if (ViewBag.CountChoXacNhan > 0)
+                                {
+                                    <span class="shopee-badge">@ViewBag.CountChoXacNhan</span>
+                                }
+                            </li>
+                            <li class="shopee-nav-item" data-bs-toggle="tab" data-bs-target="#tab-toship">
+                                <span class="shopee-tab-icon"><i class="fas fa-box"></i></span>Vận chuyển
+                                @if (ViewBag.CountDaXacNhan > 0)
+                                {
+                                    <span class="shopee-badge">@ViewBag.CountDaXacNhan</span>
+                                }
+                            </li>
+                            <li class="shopee-nav-item" data-bs-toggle="tab" data-bs-target="#tab-shipping">
+                                <span class="shopee-tab-icon"><i class="fas fa-truck"></i></span>Đang giao
+                                @if (ViewBag.CountDangGiao > 0)
+                                {
+                                    <span class="shopee-badge">@ViewBag.CountDangGiao</span>
+                                }
+                            </li>
+                            <li class="shopee-nav-item" data-bs-toggle="tab" data-bs-target="#tab-completed">
+                                <span class="shopee-tab-icon"><i class="fas fa-star"></i></span>Hoàn thành
+                            </li>
+                            <li class="shopee-nav-item" data-bs-toggle="tab" data-bs-target="#tab-cancelled">
+                                <span class="shopee-tab-icon"><i class="fas fa-times-circle"></i></span>Đã hủy
+                                @if (ViewBag.CountHuy > 0)
+                                {
+                                    <span class="shopee-badge">@ViewBag.CountHuy</span>
+                                }
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="tab-content mt-2">
+                    <div class="tab-pane fade show active" id="tab-all">@RenderOrderList(allOrders)</div>
+                    <div class="tab-pane fade" id="tab-wait">@RenderOrderList(allOrders.Where(o => o.TrangThai == "Chờ xác nhận").ToList())</div>
+                    <div class="tab-pane fade" id="tab-toship">@RenderOrderList(allOrders.Where(o => o.TrangThai == "Đã xác nhận").ToList())</div>
+                    <div class="tab-pane fade" id="tab-shipping">@RenderOrderList(allOrders.Where(o => o.TrangThai == "Đang giao").ToList())</div>
+                    <div class="tab-pane fade" id="tab-completed">@RenderOrderList(allOrders.Where(o => o.TrangThai == "Hoàn thành").ToList())</div>
+                    <div class="tab-pane fade" id="tab-cancelled">@RenderOrderList(allOrders.Where(o => o.TrangThai == "Hủy").ToList())</div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="editInfoModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header border-0">
+                <h5 class="modal-title fw-bold">Cập nhật thông tin</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <form asp-action="UpdateProfile" method="post">
+                    <input type="hidden" asp-for="Id" />
+                    <div class="mb-3">
+                        <label class="form-label fw-bold small text-muted">Họ và Tên</label>
+                        <input asp-for="HoTen" class="form-control rounded-3" />
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-bold small text-muted">Số điện thoại</label>
+                        <input asp-for="SoDienThoai" class="form-control rounded-3" />
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-bold small text-muted">Địa chỉ nhận hàng</label>
+                        <textarea asp-for="DiaChi" class="form-control rounded-3" rows="3"></textarea>
+                    </div>
+                    <div class="d-grid">
+                        <button class="btn btn-solid-primary w-100 fw-bold">Lưu Thay Đổi</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+@functions {
+    string GetProductImageUrl(string url)
+    {
+        if (string.IsNullOrEmpty(url)) return "/images/default.png";
+        if (url.StartsWith("/images/SanPham/")) return url;
+        if (url.Contains(".")) return "/images/SanPham/" + url;
+        return "/images/default.png";
+    }
+}
+@section Scripts {
+    <script>
+        $('.shopee-nav-item').click(function(){
+            $('.shopee-nav-item').removeClass('active');
+            $(this).addClass('active');
+        });
+    </script>
+}

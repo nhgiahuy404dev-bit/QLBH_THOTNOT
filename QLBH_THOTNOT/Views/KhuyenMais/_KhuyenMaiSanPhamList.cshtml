@@ -1,0 +1,60 @@
+﻿@model IEnumerable<QLBH_THOTNOT.Models.SanPham>
+
+@if (!Model?.Any() ?? true)
+{
+    <div class="col-12 text-center py-5">
+        <i class="fas fa-box-open fa-4x text-muted mb-3"></i>
+        <h4 class="text-muted">Không tìm thấy sản phẩm khuyến mãi nào.</h4>
+    </div>
+}
+else
+{
+    @foreach (var sp in Model!)
+    {
+        var giaGiam = sp.GiaGiam ?? sp.Gia;
+        var phanTram = sp.Gia > 0 ? Math.Round((decimal)(sp.Gia - giaGiam) * 100 / sp.Gia) : 0;
+
+        <div class="col">
+            <div class="card sale-card h-100 clickable-card" onclick="window.location.href='/SanPhams/Details/@sp.Id'" style="cursor: pointer;">
+
+                <!-- Badge Giảm Giá -->
+                @if (phanTram > 0)
+                {
+                    <div class="discount-tag">
+                        <i class="fas fa-bolt me-1"></i> -@phanTram%
+                    </div>
+                }
+
+                <!-- Ảnh -->
+                <div class="sale-img-wrapper">
+                    <img src="@(string.IsNullOrEmpty(sp.UrlHinhAnh) ? "/images/default.png" : (sp.UrlHinhAnh.StartsWith("/") ? sp.UrlHinhAnh : "/images/SanPham/" + sp.UrlHinhAnh))"
+                         class="sale-img" alt="@sp.Ten" loading="lazy">
+                </div>
+
+                <!-- Nội dung -->
+                <div class="sale-body d-flex flex-column">
+                    <div class="mb-1">
+                        <small class="text-uppercase text-muted ls-1" style="font-size: 0.75rem;">
+                            @(sp.ThuongHieu?.Ten ?? "Luxury")
+                        </small>
+                    </div>
+                    <h5 class="sale-title">@sp.Ten</h5>
+
+                    <div class="sale-price-box">
+                        <span class="price-new">@string.Format("{0:N0}", giaGiam)₫</span>
+                        @if (sp.GiaGiam.HasValue)
+                        {
+                            <span class="price-old">@string.Format("{0:N0}", sp.Gia)₫</span>
+                        }
+                    </div>
+
+                    <div class="mt-auto">
+                        <button class="btn-buy-sale" onclick="event.stopPropagation(); addToCart(@sp.Id)">
+                            <i class="fas fa-shopping-bag me-2"></i> Mua Ngay
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+}

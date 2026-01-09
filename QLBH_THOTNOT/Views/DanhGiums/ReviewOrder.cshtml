@@ -1,0 +1,98 @@
+﻿@model IEnumerable<QLBH_THOTNOT.Models.GioHangItem>
+
+@{
+    ViewData["Title"] = "Chọn Sản Phẩm Đánh Giá";
+}
+
+<style>
+    .review-container {
+        max-width: 900px;
+        margin: 0 auto;
+    }
+
+    .product-card {
+        display: flex;
+        align-items: center;
+        padding: 15px;
+        border-radius: 12px;
+        background: #fff;
+        box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+        transition: 0.2s;
+    }
+
+        .product-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 4px 14px rgba(0,0,0,0.15);
+        }
+
+    .product-img {
+        width: 85px;
+        height: 85px;
+        border-radius: 10px;
+        object-fit: cover;
+        margin-right: 20px;
+        border: 1px solid #e3e3e3;
+    }
+</style>
+
+<div class="container py-5 review-container">
+
+    <h2 class="mb-4">
+        Sản phẩm cần đánh giá trong đơn hàng:
+        <span class="text-primary fw-bold">#@(Model.FirstOrDefault()?.GioHang?.MaDonHang ?? "N/A")</span>
+    </h2>
+
+    @if (!Model.Any())
+    {
+        <div class="alert alert-info mt-3">
+            Tất cả sản phẩm trong đơn hàng này đã được bạn đánh giá.
+        </div>
+    }
+    else
+    {
+        <div class="d-flex flex-column gap-3">
+
+            @foreach (var item in Model)
+            {
+                <div class="product-card">
+
+                    <!-- Ảnh sản phẩm -->
+                    <img src="@GetProductImageUrl(item.UrlHinhAnh)"
+                         class="product-img"
+                         alt="@item.TenSanPham"
+                         loading="lazy"
+                         onerror="this.src='/images/default.png'" />
+
+                    <div class="flex-grow-1">
+                        <h5 class="fw-bold mb-1">@item.TenSanPham</h5>
+                        <div class="text-muted small">
+                            Số lượng: @item.SoLuong •
+                            Giá mua: @string.Format("{0:N0}₫", item.GiaTaiThoiDiem)
+                        </div>
+                    </div>
+
+                    <a href="@Url.Action("Create", "DanhGiums", new { sanPhamId = item.SanPhamId, orderId = item.GioHangId })"
+                       class="btn btn-warning fw-bold ms-2">
+                        <i class="fas fa-star me-1"></i> Viết Đánh Giá
+                    </a>
+                </div>
+            }
+
+        </div>
+    }
+
+    <a href="@Url.Action("Index", "TaiKhoan")" class="btn btn-secondary mt-4">
+        <i class="fas fa-arrow-left me-1"></i> Quay lại trang cá nhân
+    </a>
+
+</div>
+
+@functions {
+    string GetProductImageUrl(string url)
+    {
+        if (string.IsNullOrEmpty(url)) return "/images/default.png";
+        if (url.StartsWith("/images/SanPham/")) return url;
+        if (url.Contains(".")) return "/images/SanPham/" + url;
+        return "/images/default.png";
+    }
+}

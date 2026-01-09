@@ -1,0 +1,580 @@
+﻿/* ================================================== */
+/* HOME_INDEX.CSS - LUXURY AN GIANG FOOD STYLE       */
+/* ================================================== */
+
+@import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Playfair+Display:wght@500;700&family=Roboto:wght@400;500;600;700&display=swap');
+
+:root {
+    --gold: #d4af37;
+    --gold-light: #f4e4bc;
+    --dark: #1a1a1a;
+    --darker: #0f0f0f;
+    --light-bg: #f8f9fa;
+    --white: #ffffff;
+}
+
+body {
+    font-family: 'Roboto', sans-serif;
+    color: var(--dark);
+    background-color: var(--white);
+    overflow-x: hidden;
+}
+
+/* === UTILITIES === */
+.text-gold {
+    color: var(--gold) !important;
+}
+
+.bg-gold {
+    background-color: var(--gold) !important;
+}
+
+.bg-light-luxury {
+    background: linear-gradient(to bottom, #ffffff, #fbfbfb);
+}
+
+.font-playfair {
+    font-family: 'Playfair Display', serif;
+}
+
+.letter-spacing-2 {
+    letter-spacing: 2px;
+    font-size: 0.85rem;
+    font-weight: 600;
+}
+
+/* === SECTION TITLES (Tiêu đề phần) === */
+.section-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 2.5rem;
+    font-weight: 700;
+    position: relative;
+    display: inline-block;
+    padding-bottom: 15px;
+    color: var(--dark);
+    margin-bottom: 30px;
+}
+
+.section-title::after {
+    content: "";
+    position: absolute;
+    bottom: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 80px;
+    height: 3px;
+    background: var(--gold);
+}
+
+.text-start .section-title::after {
+    left: 0;
+    transform: none;
+}
+
+/* === 1. HERO BANNER (Banner chính) === */
+.hero-img {
+    height: 750px;
+    /* Chiều cao banner lớn */
+    object-fit: cover;
+    object-position: center;
+}
+
+.carousel-item .overlay {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(to top, rgba(0, 0, 0, 0.8) 0%, rgba(0, 0, 0, 0.2) 50%, rgba(0, 0, 0, 0.4) 100%);
+    z-index: 1;
+}
+
+.carousel-caption {
+    bottom: 25%;
+    z-index: 2;
+    text-shadow: 0 4px 15px rgba(0, 0, 0, 0.6);
+}
+
+.carousel-caption h2 {
+    font-family: 'Cinzel', serif;
+    font-size: 4.5rem;
+    text-transform: uppercase;
+    letter-spacing: 4px;
+    margin-bottom: 1rem;
+    font-weight: 700;
+}
+
+.carousel-caption p {
+    font-size: 1.4rem;
+    font-weight: 300;
+    margin-bottom: 2.5rem;
+    color: rgba(255, 255, 255, 0.95);
+}
+
+.btn-gold {
+    background: linear-gradient(45deg, #d4af37, #c5a028);
+    border: none;
+    color: white;
+    padding: 14px 45px;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    font-weight: 600;
+    border-radius: 50px;
+    transition: all 0.3s ease;
+    box-shadow: 0 4px 15px rgba(212, 175, 55, 0.3);
+}
+
+.btn-gold:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 10px 25px rgba(212, 175, 55, 0.5);
+    color: white;
+    background: linear-gradient(45deg, #c5a028, #d4af37);
+}
+
+/* === 2. SERVICE TRUST BADGES (CAM KẾT DỊCH VỤ) === */
+.service-section {
+    margin-top: -60px;
+    /* Đẩy lên đè nhẹ vào banner tạo hiệu ứng nổi */
+    position: relative;
+    z-index: 10;
+}
+
+.service-box {
+    background: white;
+    border: 1px solid rgba(0, 0, 0, 0.05);
+    border-radius: 16px;
+    padding: 2.5rem 1rem;
+    transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+    height: 100%;
+    position: relative;
+    overflow: hidden;
+}
+
+.service-box:hover {
+    transform: translateY(-10px);
+    border-color: var(--gold-light);
+    box-shadow: 0 20px 40px rgba(212, 175, 55, 0.15);
+}
+
+/* Hiệu ứng vệt sáng khi hover */
+.service-box::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(120deg, transparent, rgba(255, 255, 255, 0.6), transparent);
+    transition: all 0.6s;
+}
+
+.service-box:hover::before {
+    left: 100%;
+}
+
+.icon-wrapper {
+    width: 80px;
+    height: 80px;
+    background: #fffdf5;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid var(--gold-light);
+    margin-bottom: 1rem;
+    transition: 0.3s;
+}
+
+.service-box:hover .icon-wrapper {
+    background: var(--gold);
+    border-color: var(--gold);
+}
+
+.service-box:hover .icon-wrapper i {
+    color: white !important;
+}
+
+/* === 3. BRAND SLIDER (LOGO TO & ĐỀU) === */
+.brands-section {
+    background: #fbfbfb;
+    overflow: hidden;
+    border-top: 1px solid #eee;
+    border-bottom: 1px solid #eee;
+}
+
+.brand-slider-wrapper {
+    position: relative;
+    width: 100%;
+    overflow: hidden;
+    padding: 30px 0;
+}
+
+/* Hiệu ứng mờ 2 bên slider */
+.brand-slider-wrapper::before,
+.brand-slider-wrapper::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    width: 150px;
+    height: 100%;
+    z-index: 2;
+    pointer-events: none;
+}
+
+.brand-slider-wrapper::before {
+    left: 0;
+    background: linear-gradient(to right, #fbfbfb, transparent);
+}
+
+.brand-slider-wrapper::after {
+    right: 0;
+    background: linear-gradient(to left, #fbfbfb, transparent);
+}
+
+.brand-track {
+    display: flex;
+    width: max-content;
+    animation: scrollBrands 40s linear infinite;
+}
+
+.brand-track:hover {
+    animation-play-state: paused;
+    /* Dừng khi rê chuột vào */
+}
+
+.brand-item {
+    padding: 0 20px;
+    text-decoration: none;
+}
+
+/* LOGO BOX: Khung cố định giúp mọi logo đều nhau */
+.brand-logo-box {
+    width: 180px;
+    height: 100px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: white;
+    border: 1px solid #eee;
+    border-radius: 12px;
+    transition: all 0.3s ease;
+    padding: 15px;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.02);
+}
+
+.brand-logo-box img {
+    max-width: 100%;
+    max-height: 100%;
+    object-fit: contain;
+    filter: grayscale(100%);
+    opacity: 0.6;
+    transition: all 0.3s ease;
+}
+
+.brand-logo-box:hover {
+    border-color: var(--gold);
+    box-shadow: 0 8px 20px rgba(212, 175, 55, 0.15);
+    transform: scale(1.05);
+}
+
+.brand-logo-box:hover img {
+    filter: grayscale(0%);
+    opacity: 1;
+}
+
+@keyframes scrollBrands {
+    0% {
+        transform: translateX(0);
+    }
+
+    100% {
+        transform: translateX(-50%);
+    }
+}
+
+/* === 4. RANKING BOARD (BẢNG XẾP HẠNG TOP 1-2-3) === */
+.ranking-card {
+    background: white;
+    cursor: pointer;
+    transition: all 0.4s ease;
+    border: 1px solid #f0f0f0;
+    border-radius: 20px;
+    overflow: hidden;
+}
+
+.ranking-card:hover {
+    transform: translateY(-12px);
+    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+    border-color: var(--gold-light);
+}
+
+/* Rank Badge (Huy chương lá cờ) */
+.rank-badge {
+    position: absolute;
+    top: 0;
+    left: 20px;
+    width: 45px;
+    height: 60px;
+    color: white;
+    font-weight: 800;
+    font-family: 'Cinzel', serif;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.4rem;
+    clip-path: polygon(0 0, 100% 0, 100% 85%, 50% 100%, 0 85%);
+    z-index: 3;
+    padding-bottom: 10px;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3);
+}
+
+/* Màu sắc huy chương */
+.rank-1 {
+    background: linear-gradient(to bottom, #FFD700, #FDB931, #996515);
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
+    border: 1px solid #ffeebb;
+}
+
+/* Vàng */
+.rank-2 {
+    background: linear-gradient(to bottom, #E0E0E0, #BDBDBD, #757575);
+    border: 1px solid #fff;
+}
+
+/* Bạc */
+.rank-3 {
+    background: linear-gradient(to bottom, #CD7F32, #A0522D, #8B4513);
+    border: 1px solid #ffccaa;
+}
+
+/* Đồng */
+.rank-4 {
+    background: #333;
+}
+
+/* Top 4 trở đi */
+
+.ranking-card .card-img-top {
+    background: #f8f9fa;
+    transition: transform 0.5s ease;
+}
+
+.ranking-card:hover .card-img-top img {
+    transform: scale(1.1);
+}
+
+/* === 5. VIDEO GALLERY (RẠP CHIẾU PHIM & PLAYLIST) === */
+.video-gallery-section {
+    border-top: 5px solid var(--gold);
+}
+
+.bg-secondary-dark {
+    background-color: #1e1e1e;
+}
+
+.video-container {
+    border: 1px solid #333;
+}
+
+.playlist-header {
+    background-color: #111;
+}
+
+.playlist-item {
+    transition: all 0.2s ease;
+    border-bottom: 1px solid #333;
+}
+
+.playlist-item:hover {
+    background-color: #2a2a2a;
+}
+
+.playlist-item.active {
+    background-color: #333;
+    border-left: 4px solid var(--gold);
+}
+
+.playlist-item.active .video-title {
+    color: var(--gold) !important;
+    font-weight: 700;
+}
+
+.video-thumb {
+    position: relative;
+}
+
+.play-icon-overlay {
+    position: absolute;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.4);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: 0.3s;
+}
+
+.playlist-item:hover .play-icon-overlay {
+    background: rgba(212, 175, 55, 0.3);
+    /* Màu vàng nhạt khi hover */
+}
+
+/* Thanh cuộn đẹp cho playlist video */
+.custom-scrollbar::-webkit-scrollbar {
+    width: 8px;
+}
+
+.custom-scrollbar::-webkit-scrollbar-track {
+    background: #111;
+}
+
+.custom-scrollbar::-webkit-scrollbar-thumb {
+    background: #444;
+    border-radius: 4px;
+}
+
+.custom-scrollbar::-webkit-scrollbar-thumb:hover {
+    background: var(--gold);
+}
+
+/* === 6. RESPONSIVE (Mobile) === */
+@media (max-width: 768px) {
+    .hero-img {
+        height: 500px;
+    }
+
+    .carousel-caption h2 {
+        font-size: 2.5rem;
+        letter-spacing: 1px;
+    }
+
+    .carousel-caption p {
+        font-size: 1rem;
+    }
+
+    .service-section {
+        margin-top: 0;
+    }
+
+    .service-box {
+        padding: 1.5rem 1rem;
+        margin-bottom: 1rem;
+    }
+
+    .icon-wrapper {
+        width: 60px;
+        height: 60px;
+        font-size: 0.8rem;
+    }
+
+    .video-container {
+        flex-direction: column;
+    }
+
+    .col-lg-4.bg-secondary-dark {
+        width: 100%;
+        border-left: none;
+        border-top: 1px solid #333;
+    }
+
+    .playlist-body {
+        max-height: 350px;
+    }
+}
+
+/* ================================================== */
+/* 7. STORIES SECTION (BÀI BÁO)                       */
+/* ================================================== */
+.story-card {
+    transition: all 0.3s ease;
+    background: white;
+}
+
+.story-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 15px 30px rgba(0, 0, 0, 0.1) !important;
+}
+
+.img-wrapper {
+    overflow: hidden;
+    position: relative;
+}
+
+.transition-img {
+    transition: transform 0.6s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+}
+
+.story-card:hover .transition-img {
+    transform: scale(1.08);
+}
+
+/* Gradient mờ cho bài viết lớn */
+.overlay-gradient {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(to top, rgba(0, 0, 0, 0.9) 0%, rgba(0, 0, 0, 0.5) 50%, transparent 100%);
+    opacity: 0.9;
+    transition: opacity 0.3s;
+}
+
+.story-card:hover .overlay-gradient {
+    opacity: 1;
+}
+
+/* Hover hiệu ứng chữ */
+.hover-gold {
+    transition: color 0.2s;
+}
+
+.hover-gold:hover {
+    color: var(--gold) !important;
+}
+
+.line-clamp-2 {
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+
+/* ================================================== */
+/* 8. SHOWROOM SECTION (BẢN ĐỒ)                       */
+/* ================================================== */
+.showroom-section {
+    background-color: #1a1a1a;
+    /* Màu nền tối */
+    border-top: 4px solid var(--gold);
+}
+
+.icon-box {
+    background: linear-gradient(135deg, #d4af37, #b59026);
+    box-shadow: 0 4px 10px rgba(212, 175, 55, 0.3);
+}
+
+/* Khung bản đồ */
+.map-frame {
+    z-index: 2;
+}
+
+.border-gold {
+    border-color: var(--gold) !important;
+    border-width: 2px !important;
+}
+
+.opacity-10 {
+    opacity: 0.1;
+}
+
+/* Responsive Map */
+@media (max-width: 992px) {
+    .map-frame {
+        margin-bottom: 30px;
+        /* Tạo khoảng cách trên mobile */
+    }
+
+    .position-absolute.border-gold {
+        display: none;
+        /* Ẩn viền trang trí trên mobile cho gọn */
+    }
+}

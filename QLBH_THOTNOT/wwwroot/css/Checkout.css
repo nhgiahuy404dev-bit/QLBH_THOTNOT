@@ -1,0 +1,182 @@
+﻿/* === LUXURY CHECKOUT THEME === */
+:root {
+    --lux-gold: #d4af37;
+    --lux-gold-hover: #b39020;
+    --lux-black: #1a1a1a;
+    --lux-gray: #f8f9fa;
+    --lux-border: #e0e0e0;
+    --lux-shadow: 0 15px 35px rgba(0, 0, 0, 0.08);
+}
+
+body {
+    background-color: #fcfcfc;
+    font-family: 'Segoe UI', sans-serif;
+}
+
+/* --- Card Styles --- */
+.lux-card {
+    background: #fff;
+    border-radius: 16px;
+    box-shadow: var(--lux-shadow);
+    border: 1px solid rgba(0,0,0,0.02);
+    overflow: hidden;
+    transition: transform 0.3s ease;
+}
+
+.lux-header {
+    background: var(--lux-black);
+    color: var(--lux-gold);
+    padding: 20px;
+    text-align: center;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    font-weight: 700;
+}
+
+/* --- Form Styles --- */
+.form-floating > .form-control:focus,
+.form-floating > .form-select:focus {
+    border-color: var(--lux-gold);
+    box-shadow: 0 0 0 0.25rem rgba(212, 175, 55, 0.25);
+}
+
+.form-floating > label {
+    color: #999;
+}
+
+/* --- Order Summary (Right Column) --- */
+.order-summary-item {
+    display: flex;
+    align-items: center;
+    padding: 15px 0;
+    border-bottom: 1px dashed var(--lux-border);
+}
+
+.order-img {
+    width: 70px;
+    height: 70px;
+    object-fit: cover;
+    border-radius: 8px;
+    border: 1px solid #eee;
+}
+
+.lux-total-box {
+    background: #fffbf0; /* Nền vàng nhạt */
+    padding: 20px;
+    border-radius: 12px;
+    border: 1px solid rgba(212, 175, 55, 0.2);
+}
+
+.btn-lux-primary {
+    background: linear-gradient(135deg, #d4af37 0%, #c5a028 100%);
+    color: white;
+    border: none;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    transition: all 0.3s;
+    box-shadow: 0 5px 15px rgba(212, 175, 55, 0.4);
+}
+
+    .btn-lux-primary:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 20px rgba(212, 175, 55, 0.6);
+        color: white;
+    }
+
+/* --- SUCCESS PAGE ANIMATION --- */
+.success-container {
+    text-align: center;
+    padding: 50px 0;
+}
+
+/* Checkmark Animation Wrapper */
+.checkmark-wrapper {
+    width: 100px;
+    height: 100px;
+    margin: 0 auto 30px;
+    position: relative;
+}
+
+.checkmark__circle {
+    stroke-dasharray: 166;
+    stroke-dashoffset: 166;
+    stroke-width: 2;
+    stroke-miterlimit: 10;
+    stroke: #27ae60; /* Màu xanh lá */
+    fill: none;
+    animation: stroke 0.6s cubic-bezier(0.65, 0, 0.45, 1) forwards;
+}
+
+.checkmark {
+    width: 100px;
+    height: 100px;
+    border-radius: 50%;
+    display: block;
+    stroke-width: 2;
+    stroke: #fff;
+    stroke-miterlimit: 10;
+    box-shadow: inset 0px 0px 0px #27ae60;
+    animation: fill .4s ease-in-out .4s forwards, scale .3s ease-in-out .9s both;
+}
+
+.checkmark__check {
+    transform-origin: 50% 50%;
+    stroke-dasharray: 48;
+    stroke-dashoffset: 48;
+    animation: stroke 0.3s cubic-bezier(0.65, 0, 0.45, 1) 0.8s forwards;
+}
+
+@keyframes stroke {
+    100% {
+        stroke-dashoffset: 0;
+    }
+}
+
+@keyframes scale {
+    0%, 100% {
+        transform: none;
+    }
+
+    50% {
+        transform: scale3d(1.1, 1.1, 1);
+    }
+}
+
+@keyframes fill {
+    100% {
+        box-shadow: inset 0px 0px 0px 60px #27ae60;
+    }
+}
+
+.success-card {
+    background: white;
+    border-radius: 20px;
+    padding: 40px;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.1);
+    max-width: 600px;
+    margin: 0 auto;
+    position: relative;
+    overflow: hidden;
+}
+
+    .success-card::before {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 5px;
+        background: linear-gradient(to right, #27ae60, #2ecc71);
+    }
+
+.order-info-pill {
+    background: #f8f9fa;
+    padding: 15px 25px;
+    border-radius: 50px;
+    display: inline-block;
+    border: 1px dashed #ccc;
+    font-weight: 600;
+    color: #555;
+    margin-bottom: 30px;
+}

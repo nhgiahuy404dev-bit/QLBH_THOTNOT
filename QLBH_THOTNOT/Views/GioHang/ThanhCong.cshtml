@@ -1,0 +1,90 @@
+﻿@model QLBH_THOTNOT.Models.GioHang
+@{
+    ViewData["Title"] = "Đặt hàng thành công";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+
+    // --- 1. LOGIC TÍNH TOÁN GIẢM GIÁ ---
+    decimal tongGiaGoc = 0;
+    foreach (var item in Model.Items)
+    {
+        // Nếu không có giá gốc thì lấy giá hiện tại
+        var giaGocDonVi = item.GiaGoc ?? item.GiaTaiThoiDiem;
+        tongGiaGoc += giaGocDonVi * item.SoLuong;
+    }
+
+    var tongTienThucTe = Model.TongTien;
+    var tienTietKiem = tongGiaGoc - tongTienThucTe;
+    var phanTramGiam = (tongGiaGoc > 0) ? Math.Round((tienTietKiem / tongGiaGoc) * 100) : 0;
+}
+
+<link rel="stylesheet" href="~/css/Checkout.css" />
+
+<div class="container py-5 min-vh-100 d-flex align-items-center justify-content-center">
+    <div class="success-card w-100">
+        <div class="checkmark-wrapper">
+            <svg class="checkmark" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 52 52">
+                <circle class="checkmark__circle" cx="26" cy="26" r="25" fill="none" />
+                <path class="checkmark__check" fill="none" d="M14.1 27.2l7.1 7.2 16.7-16.8" />
+            </svg>
+        </div>
+
+        <div class="text-center">
+            <h2 class="fw-bold text-success mb-3">ĐẶT HÀNG THÀNH CÔNG!</h2>
+            <p class="text-muted mb-4">Cảm ơn bạn đã lựa chọn An Giang Food. Đơn hàng của bạn đã được tiếp nhận.</p>
+
+            <div class="order-info-pill">
+                <i class="fas fa-hashtag me-2 text-warning"></i> Mã đơn hàng:
+                <span class="text-dark fs-5 ms-2">@Model.MaDonHang</span>
+            </div>
+
+            <div class="bg-light p-4 rounded-3 mb-4 text-start">
+                <h6 class="fw-bold border-bottom pb-2 mb-3 text-uppercase text-secondary" style="letter-spacing:1px;">Chi tiết giao dịch</h6>
+                <div class="row g-3">
+                    <div class="col-4 text-muted">Người nhận:</div>
+                    <div class="col-8 fw-bold text-dark">@Model.HoTenNguoiNhan</div>
+
+                    <div class="col-4 text-muted">SĐT:</div>
+                    <div class="col-8">@Model.SoDienThoai</div>
+
+                    <div class="col-4 text-muted">Địa chỉ:</div>
+                    <div class="col-8">@Model.DiaChiGiaoHang</div>
+
+                    <div class="col-12"><hr class="my-1 border-secondary opacity-25"></div>
+
+                    @if (tienTietKiem > 0)
+                    {
+                        <div class="col-4 text-muted">Tạm tính (Gốc):</div>
+                        <div class="col-8 text-muted text-decoration-line-through">
+                            @string.Format("{0:N0}₫", tongGiaGoc)
+                        </div>
+
+                        <div class="col-4 text-muted">Tiết kiệm:</div>
+                        <div class="col-8">
+                            <span class="text-success fw-bold">
+                                -@string.Format("{0:N0}₫", tienTietKiem)
+                            </span>
+                            <span class="badge bg-danger ms-2 rounded-pill">Giảm @phanTramGiam%</span>
+                        </div>
+                    }
+
+                    <div class="col-4 text-muted align-self-center">Tổng thanh toán:</div>
+                    <div class="col-8">
+                        <span class="text-danger fw-bold fs-4">@string.Format("{0:N0}₫", Model.TongTien)</span>
+                        <small class="text-muted d-block fst-italic">(Đã bao gồm VAT)</small>
+                    </div>
+                </div>
+            </div>
+
+            <div class="d-flex justify-content-center gap-3 flex-wrap btn-group-action">
+                <a asp-controller="Home" asp-action="Index" class="btn btn-outline-secondary px-4 py-2 rounded-pill">
+                    <i class="fas fa-arrow-left me-2"></i> Về trang chủ
+                </a>
+                
+               <a asp-controller="GioHang" asp-action="InDonHang" asp-route-id="@Model.Id" target="_blank" class="btn btn-dark px-4 py-2 rounded-pill">
+    <i class="fas fa-print me-2"></i> In hóa đơn
+</a>
+
+            </div>
+        </div>
+    </div>
+</div>

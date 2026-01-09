@@ -1,0 +1,319 @@
+﻿@{
+    ViewData["Title"] = "Dashboard Thống Kê";
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+}
+
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<div class="min-h-screen bg-slate-50 py-8 px-4 font-sans">
+    <div class="max-w-7xl mx-auto">
+
+        <div class="flex flex-col md:flex-row justify-between items-center mb-8 gap-4">
+            <div>
+                <h1 class="text-3xl font-extrabold text-gray-800">Dashboard <span class="text-indigo-600">Quản Trị</span></h1>
+                <p class="text-sm text-gray-500 mt-1"><i class="fa-regular fa-calendar me-2"></i>Dữ liệu tổng hợp Bán hàng & Nhập kho</p>
+            </div>
+            <form id="filterForm" class="bg-white p-2 rounded-xl shadow-sm border flex gap-2">
+                <select id="rangeType" class="bg-gray-50 border-0 text-sm rounded-lg focus:ring-2 focus:ring-indigo-500 p-2 cursor-pointer">
+                    <option value="today">Hôm nay</option>
+                    <option value="7days">7 ngày qua</option>
+                    <option value="30days" selected>30 ngày qua</option>
+                    <option value="thismonth">Tháng này</option>
+                    <option value="thisyear">Năm nay</option>
+                </select>
+                <button type="submit" class="bg-indigo-600 text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-indigo-700 transition">
+                    <i class="fas fa-filter me-1"></i> Lọc
+                </button>
+            </form>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
+            <div class="bg-white p-6 rounded-2xl shadow-sm border-l-4 border-indigo-500">
+                <p class="text-xs font-bold text-gray-400 uppercase">Doanh Thu Bán</p>
+                <h3 class="text-2xl font-black text-indigo-600 mt-1" id="totalRevenue">0</h3>
+                <div class="text-xs text-gray-400 mt-1"><i class="fas fa-arrow-up text-green-500"></i> Tổng thu</div>
+            </div>
+            <div class="bg-white p-6 rounded-2xl shadow-sm border-l-4 border-orange-500">
+                <p class="text-xs font-bold text-gray-400 uppercase">Chi Phí Nhập</p>
+                <h3 class="text-2xl font-black text-orange-600 mt-1" id="totalImportCost">0</h3>
+                <div class="text-xs text-gray-400 mt-1"><i class="fas fa-arrow-down text-red-500"></i> Tổng chi</div>
+            </div>
+            <div class="bg-white p-6 rounded-2xl shadow-sm border-l-4 border-emerald-500">
+                <p class="text-xs font-bold text-gray-400 uppercase">Lợi Nhuận Gộp</p>
+                <h3 class="text-2xl font-black text-emerald-600 mt-1" id="estimatedProfit">0</h3>
+                <div class="text-xs text-gray-400 mt-1">(Doanh thu - Chi phí nhập)</div>
+            </div>
+            <div class="bg-white p-6 rounded-2xl shadow-sm border-l-4 border-blue-500">
+                <p class="text-xs font-bold text-gray-400 uppercase">Hoạt Động</p>
+                <div class="flex gap-4 mt-2 items-baseline">
+                    <div class="text-center">
+                        <span class="text-xl font-bold text-blue-600 block" id="totalOrders">0</span>
+                        <span class="text-xs text-gray-400">Đơn bán</span>
+                    </div>
+                    <div class="w-px h-8 bg-gray-200"></div>
+                    <div class="text-center">
+                        <span class="text-xl font-bold text-orange-600 block" id="totalImportSlips">0</span>
+                        <span class="text-xs text-gray-400">Phiếu nhập</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="bg-white p-6 rounded-2xl shadow-sm border border-gray-100 mb-8">
+            <div class="flex justify-between items-center mb-6">
+                <h3 class="font-bold text-gray-800 text-lg">
+                    <i class="fas fa-chart-area text-indigo-500 me-2"></i>Biểu đồ Dòng Tiền & Lợi Nhuận
+                </h3>
+            </div>
+            <div class="relative h-80 w-full">
+                <canvas id="financeChart"></canvas>
+            </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-8">
+            <div class="bg-white rounded-3xl shadow-sm border border-gray-100 overflow-hidden">
+                <div class="p-5 border-b border-gray-100 bg-indigo-50 flex justify-between">
+                    <h3 class="font-bold text-indigo-800"><i class="fas fa-crown me-2"></i>Top Bán Chạy</h3>
+                    <span class="text-xs font-bold bg-white text-indigo-600 px-2 py-1 rounded border">Theo doanh thu</span>
+                </div>
+                <table class="w-full text-sm text-left">
+                    <thead class="text-xs text-gray-500 uppercase bg-gray-50">
+                        <tr>
+                            <th class="px-4 py-3">Sản phẩm</th>
+                            <th class="px-4 py-3 text-center">SL Bán</th>
+                            <th class="px-4 py-3 text-right">Doanh Thu</th>
+                        </tr>
+                    </thead>
+                    <tbody id="topSalesList" class="divide-y divide-gray-100"></tbody>
+                </table>
+            </div>
+
+            <div class="bg-white rounded-3xl shadow-sm border border-gray-100 overflow-hidden">
+                <div class="p-5 border-b border-gray-100 bg-orange-50 flex justify-between">
+                    <h3 class="font-bold text-orange-800"><i class="fas fa-dolly me-2"></i>Nhập Nhiều Nhất</h3>
+                    <span class="text-xs font-bold bg-white text-orange-600 px-2 py-1 rounded border">Theo chi phí</span>
+                </div>
+                <table class="w-full text-sm text-left">
+                    <thead class="text-xs text-gray-500 uppercase bg-gray-50">
+                        <tr>
+                            <th class="px-4 py-3">Sản phẩm</th>
+                            <th class="px-4 py-3 text-center">SL Nhập</th>
+                            <th class="px-4 py-3 text-right">Chi Phí</th>
+                        </tr>
+                    </thead>
+                    <tbody id="topImportsList" class="divide-y divide-gray-100"></tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="bg-white p-6 rounded-3xl shadow-sm border border-gray-100 mb-8">
+            <h3 class="font-bold text-gray-800 mb-6 text-lg">
+                <i class="fas fa-boxes-stacked text-cyan-500 me-2"></i>Top 10 Sản Phẩm Tồn Kho Cao Nhất
+            </h3>
+            <div class="relative h-96 w-full">
+                <canvas id="inventoryChart"></canvas>
+            </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-8 mb-12">
+            <div class="lg:col-span-2 bg-white rounded-3xl shadow-sm border border-gray-100 overflow-hidden">
+                <div class="p-5 border-b border-gray-100 bg-purple-50">
+                    <h3 class="font-bold text-purple-800"><i class="fas fa-gem me-2"></i>Khách Hàng Thân Thiết</h3>
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-sm text-left">
+                        <thead class="text-xs text-gray-500 uppercase bg-gray-50">
+                            <tr>
+                                <th class="px-6 py-3 text-center">Hạng</th>
+                                <th class="px-6 py-3">Khách hàng</th>
+                                <th class="px-6 py-3 text-center">Số đơn</th>
+                                <th class="px-6 py-3 text-right">Tổng chi tiêu</th>
+                            </tr>
+                        </thead>
+                        <tbody id="topCustomersList" class="divide-y divide-gray-100"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="bg-white p-6 rounded-3xl shadow-sm border border-gray-100 flex flex-col">
+                <h3 class="font-bold text-gray-800 mb-4 text-lg"><i class="fas fa-chart-pie text-gray-400 me-2"></i>Tỷ Lệ Đơn Hàng</h3>
+                <div class="relative h-64 w-full flex-grow flex items-center justify-center">
+                    <canvas id="statusChart"></canvas>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+<script>
+    const fmt = new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND' });
+    let financeChart = null;
+    let inventoryChart = null;
+    let statusChart = null;
+
+    document.addEventListener('DOMContentLoaded', () => {
+        loadData();
+        document.getElementById('filterForm').addEventListener('submit', (e) => { e.preventDefault(); loadData(); });
+    });
+
+    async function loadData() {
+        const type = document.getElementById('rangeType').value;
+
+        try {
+            const res = await fetch(`/ThongKe/GetData?type=${type}`);
+            if(!res.ok) throw new Error("Lỗi kết nối");
+            const data = await res.json();
+
+            // 1. Update KPIs (Hiệu ứng số chạy)
+            animateNum("totalRevenue", data.totalRevenue);
+            animateNum("totalImportCost", data.totalImportCost);
+            animateNum("estimatedProfit", data.estimatedProfit);
+            document.getElementById("totalOrders").innerText = data.totalOrders;
+            document.getElementById("totalImportSlips").innerText = data.totalImportSlips;
+
+            // 2. Render Charts
+            renderMainChart(data);
+            renderInventoryChart(data.inventoryStats);
+            renderStatusChart(data.orderStatusCounts);
+
+            // 3. Render Tables
+            renderTable('topSalesList', data.topSalesProducts, 'indigo', 'doanhThu');
+            renderTable('topImportsList', data.topImportProducts, 'orange', 'tongTien');
+            renderCustomerTable(data.topCustomers);
+
+        } catch (err) {
+            console.error(err);
+            alert("Không thể tải dữ liệu thống kê!");
+        }
+    }
+
+    // === CHART 1: FINANCE (BAR + LINE) ===
+    function renderMainChart(data) {
+        const ctx = document.getElementById('financeChart').getContext('2d');
+        if (financeChart) financeChart.destroy();
+
+        financeChart = new Chart(ctx, {
+            type: 'bar',
+            data: {
+                labels: data.chartLabels,
+                datasets: [
+                    { label: 'Doanh Thu', data: data.chartRevenue, backgroundColor: '#4f46e5', borderRadius: 4, order: 2 },
+                    { label: 'Chi Phí Nhập', data: data.chartImport, backgroundColor: '#f97316', borderRadius: 4, order: 3 },
+                    { label: 'Lợi Nhuận', data: data.chartProfit, type: 'line', borderColor: '#10b981', borderWidth: 2, pointBackgroundColor: '#fff', tension: 0.4, order: 1 }
+                ]
+            },
+            options: {
+                responsive: true, maintainAspectRatio: false,
+                interaction: { mode: 'index', intersect: false },
+                plugins: { tooltip: { callbacks: { label: (c) => c.dataset.label + ': ' + fmt.format(c.raw) } } },
+                scales: { y: { beginAtZero: true, grid: { borderDash: [2, 4] } }, x: { grid: { display: false } } }
+            }
+        });
+    }
+
+    // === CHART 2: INVENTORY (HORIZONTAL BAR) ===
+    function renderInventoryChart(invData) {
+        const ctx = document.getElementById('inventoryChart').getContext('2d');
+        if (inventoryChart) inventoryChart.destroy();
+
+        inventoryChart = new Chart(ctx, {
+            type: 'bar',
+            data: {
+                labels: invData.map(i => i.ten),
+                datasets: [{
+                    label: 'Tồn Kho',
+                    data: invData.map(i => i.soLuong),
+                    backgroundColor: 'rgba(6, 182, 212, 0.7)',
+                    borderColor: '#06b6d4',
+                    borderWidth: 1,
+                    borderRadius: 4,
+                    barPercentage: 0.6
+                }]
+            },
+            options: {
+                indexAxis: 'y',
+                responsive: true, maintainAspectRatio: false,
+                plugins: { legend: { display: false } },
+                scales: { x: { beginAtZero: true } }
+            }
+        });
+    }
+
+    // === CHART 3: STATUS (DOUGHNUT) ===
+    function renderStatusChart(statusData) {
+        const ctx = document.getElementById('statusChart').getContext('2d');
+        if (statusChart) statusChart.destroy();
+
+        const labels = Object.keys(statusData);
+        const colors = labels.map(l => {
+            if(l.includes("Hoàn thành")) return '#10b981';
+            if(l.includes("Hủy")) return '#ef4444';
+            if(l.includes("Đang giao")) return '#3b82f6';
+            return '#f59e0b';
+        });
+
+        statusChart = new Chart(ctx, {
+            type: 'doughnut',
+            data: {
+                labels: labels,
+                datasets: [{ data: Object.values(statusData), backgroundColor: colors, borderWidth: 0, hoverOffset: 4 }]
+            },
+            options: {
+                responsive: true, maintainAspectRatio: false,
+                plugins: { legend: { position: 'bottom', labels: { usePointStyle: true, padding: 20 } } },
+                cutout: '70%'
+            }
+        });
+    }
+
+    // === RENDER TABLES ===
+    function renderTable(elementId, items, color, moneyField) {
+        const html = items.map((p, i) => `
+            <tr class="hover:bg-${color}-50 transition">
+                <td class="px-4 py-3 font-medium text-gray-900 flex items-center gap-2">
+                    <span class="w-5 h-5 rounded bg-gray-200 text-xs flex items-center justify-center font-bold text-gray-600">${i+1}</span>
+                    ${p.tenSanPham}
+                </td>
+                <td class="px-4 py-3 text-center font-bold text-${color}-600">${p.soLuong}</td>
+                <td class="px-4 py-3 text-right font-bold text-gray-700">${fmt.format(p[moneyField])}</td>
+            </tr>`).join('');
+        document.getElementById(elementId).innerHTML = html || '<tr><td colspan="3" class="text-center py-4 text-gray-400">Chưa có dữ liệu</td></tr>';
+    }
+
+    function renderCustomerTable(customers) {
+        const html = customers.map((c, i) => {
+            let badge = `<span class="font-bold text-gray-400">#${i + 1}</span>`;
+            if (i === 0) badge = '<i class="fas fa-crown text-yellow-500 text-lg"></i>';
+            if (i === 1) badge = '<i class="fas fa-medal text-gray-400 text-lg"></i>';
+            if (i === 2) badge = '<i class="fas fa-medal text-orange-400 text-lg"></i>';
+
+            return `
+            <tr class="hover:bg-purple-50 transition">
+                <td class="px-6 py-4 text-center">${badge}</td>
+                <td class="px-6 py-4 font-bold text-gray-800 flex items-center gap-3">
+                    <div class="w-8 h-8 rounded-full bg-purple-100 text-purple-600 flex items-center justify-center font-bold text-xs">${c.hoTen.charAt(0)}</div>
+                    ${c.hoTen}
+                </td>
+                <td class="px-6 py-4 text-center"><span class="bg-gray-100 px-2 py-1 rounded text-xs font-bold">${c.soDon} đơn</span></td>
+                <td class="px-6 py-4 text-right font-bold text-purple-600">${fmt.format(c.tongChiTieu)}</td>
+            </tr>`;
+        }).join('');
+        document.getElementById('topCustomersList').innerHTML = html || '<tr><td colspan="4" class="text-center py-4 text-gray-400">Chưa có dữ liệu</td></tr>';
+    }
+
+    // Animation số chạy
+    function animateNum(id, end) {
+        const obj = document.getElementById(id);
+        let start = 0, duration = 800, startTime = null;
+        const step = (timestamp) => {
+            if (!startTime) startTime = timestamp;
+            const progress = Math.min((timestamp - startTime) / duration, 1);
+            obj.innerHTML = fmt.format(Math.floor(progress * (end - start) + start));
+            if (progress < 1) window.requestAnimationFrame(step);
+        };
+        window.requestAnimationFrame(step);
+    }
+</script>

@@ -1,0 +1,90 @@
+﻿@model QLBH_THOTNOT.Models.Video
+
+@{
+    // Thiết lập tiêu đề trang
+    ViewData["Title"] = "Chỉnh Sửa Video";
+    // Đảm bảo sử dụng layout quản trị viên nếu form Create có dùng
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+}
+
+<div class="container my-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+          
+            <h2 class="fw-bold text-dark mb-4"><i class="fas fa-edit me-2 text-primary"></i>Chỉnh Sửa Video</h2>
+
+            <div class="card shadow-lg border-0 rounded-4 p-4">
+                <form asp-action="Edit" method="post">
+
+                    @* Hiển thị thông báo lỗi tổng quát *@
+                    <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+
+                    @* Trường Id (BẮT BUỘC) phải là hidden để gửi ID video về server khi POST *@
+                    <input type="hidden" asp-for="Id" />
+
+                    @* Trường TaiKhoanId (Hidden) - Giữ lại người tạo *@
+                    <input type="hidden" asp-for="TaiKhoanId" />
+
+
+                    @* 1. Trường Tiêu Đề (TieuDe) *@
+                    <div class="mb-3">
+                        <label asp-for="TieuDe" class="form-label fw-bold">Tiêu đề</label>
+                        <input asp-for="TieuDe" class="form-control form-control-lg" placeholder="Tiêu đề video..." />
+                        <span asp-validation-for="TieuDe" class="text-danger small"></span>
+                    </div>
+
+                    @* 2. Trường URL YouTube (UrlYouTube) *@
+                    <div class="mb-3">
+                        <label asp-for="UrlYouTube" class="form-label fw-bold">Link YouTube (Watch hoặc Share)</label>
+                        <input asp-for="UrlYouTube" class="form-control form-control-lg" placeholder="Ví dụ: https://www.youtube.com/watch?v=VIDEO_ID" />
+                        <span class="form-text text-muted">Hệ thống sẽ tự động chuyển sang định dạng /embed/</span>
+                        <span asp-validation-for="UrlYouTube" class="text-danger small"></span>
+                    </div>
+
+                    @* 3. Trường Mô Tả (MoTa) *@
+                    <div class="mb-4">
+                        <label asp-for="MoTa" class="form-label fw-bold">Mô tả ngắn</label>
+                        <textarea asp-for="MoTa" class="form-control" rows="3" placeholder="Mô tả ngắn về nội dung video..."></textarea>
+                        <span asp-validation-for="MoTa" class="text-danger small"></span>
+                    </div>
+
+                    @* Nút Submit và Quay lại (Canh phải) *@
+                    <div class="mt-4 text-end">
+                        {{-- Dùng nút Hủy giống form Create để quay lại Index --}}
+                        <a asp-action="Index" class="btn btn-secondary px-4 rounded-pill">Hủy</a>
+                        <button type="submit" class="btn btn-primary px-4 rounded-pill fw-bold">
+                            <i class="fas fa-save me-2"></i> Lưu Cập nhật
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<h2 class="fw-bold text-dark mb-4"><i class="fas fa-edit me-2 text-primary"></i>Hiển thị video hiện tại của trang</h2>
+@if (!string.IsNullOrEmpty(Model.UrlYouTube) && Model.UrlYouTube.Contains("/embed/"))
+{
+    <div class="container my-5 pt-0">
+        <div class="row justify-content-center">
+            <div class="col-lg-8">
+                <h5 class="fw-bold mt-4">Xem trước Video Hiện Tại:</h5>
+                <div class="ratio ratio-16x9 mb-5 shadow-lg rounded-4 overflow-hidden">
+                    <iframe src="@Model.UrlYouTube"
+                            title="@Model.TieuDe"
+                            frameborder="0"
+                            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                            allowfullscreen>
+                    </iframe>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
+@section Scripts {
+    @{
+        // Bật client-side validation
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}

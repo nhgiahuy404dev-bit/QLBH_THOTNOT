@@ -1,0 +1,327 @@
+﻿@using Microsoft.AspNetCore.Identity
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - An Giang Food</title>
+
+    <!-- Fonts: Cinzel (Logo), Playfair (Title), Roboto (Body) -->
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700&family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Roboto:wght@300;400;500&display=swap" rel="stylesheet">
+
+    <!-- Libraries -->
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css">
+
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="~/css/Layout.css" asp-append-version="true" />
+
+    <!-- Các CSS trang con -->
+    @* <link rel="stylesheet" href="~/css/Home_Index.css" asp-append-version="true" /> *@
+    @* <link rel="stylesheet" href="~/css/SanPham_Index.css" asp-append-version="true" /> *@
+    <link rel="stylesheet" href="~/css/SanPham_Details.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/KhuyenMai.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/BaiBao_Index.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/BaiBao_Details.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/ThuongHieu.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/SanPham.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/Home.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/DonHang_IndexvaDetail.css"asp-append-version="true" />
+
+</head>
+
+<!-- Thêm class hidden-scroll để khóa cuộn khi intro đang chạy -->
+<body class="hidden-scroll">
+
+    <!-- 2. TOP BAR (Đen - Thông tin liên hệ) -->
+    <div class="top-bar bg-black text-white py-2 d-none d-md-block">
+        <div class="container d-flex justify-content-between align-items-center">
+            <div class="top-contact small">
+                <span class="me-3"><i class="fas fa-phone-alt text-gold me-2"></i>1900 9999</span>
+                <span><i class="fas fa-envelope text-gold me-2"></i>cskh@angiangfood.com</span>
+            </div>
+            <div class="top-social">
+                <a href="#" class="text-white-50 hover-gold me-3"><i class="fab fa-facebook-f"></i></a>
+                <a href="#" class="text-white-50 hover-gold me-3"><i class="fab fa-instagram"></i></a>
+                <a href="#" class="text-white-50 hover-gold"><i class="fab fa-tiktok"></i></a>
+            </div>
+        </div>
+    </div>
+
+    <!-- 3. HEADER & NAVBAR (Sticky) -->
+    <header class="main-header sticky-top">
+        <nav class="navbar navbar-expand-lg navbar-light bg-white shadow-sm py-3" id="mainNav">
+            <div class="container">
+
+                <!-- LOGO ĐÍCH (Góc trái) -->
+                <a class="navbar-brand d-flex align-items-center" asp-controller="Home" asp-action="Index">
+                    <!-- QUAN TRỌNG: id="final-logo" và opacity: 0 để chờ logo to bay vào -->
+                    <img src="~/images/logo_angiangfood_small.jpg" alt="An Giang Food" class="nav-logo me-2" id="final-logo" style="opacity: 0;" />
+                    <span class="brand-text font-cinzel fw-bold">An Giang Food</span>
+                </a>
+
+                <!-- TOGGLE MOBILE -->
+                <button class="navbar-toggler border-0" type="button" data-bs-toggle="offcanvas" data-bs-target="#offcanvasNavbar">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+
+                <!-- MENU (Giữa - Desktop) -->
+                <div class="collapse navbar-collapse justify-content-center" id="navbarNav">
+                    <ul class="navbar-nav gap-4">
+                        <li class="nav-item"><a class="nav-link hover-underline" asp-controller="Home" asp-action="Index">Trang Chủ</a></li>
+                        <li class="nav-item"><a class="nav-link hover-underline" asp-controller="SanPhams" asp-action="Index">Bộ Sưu Tập</a></li>
+                        <li class="nav-item"><a class="nav-link hover-underline text-danger fw-bold" asp-controller="KhuyenMais" asp-action="Index">Flash Sale</a></li>
+                        <li class="nav-item"><a class="nav-link hover-underline" asp-controller="BaiBaos" asp-action="Index">Tạp Chí</a></li>
+                        <li class="nav-item"><a class="nav-link hover-underline" asp-controller="Video" asp-action="Theater">Video</a></li>
+                        <li class="nav-item"><a class="nav-link hover-underline" asp-controller="LienHes" asp-action="Index">Liên Hệ</a></li>
+                    </ul>
+                </div>
+
+                <!-- ICONS (Phải) -->
+                <div class="navbar-icons d-none d-lg-flex align-items-center gap-3">
+
+                    <!-- Search Trigger (Để trang trí hoặc mở modal tìm kiếm sau này) -->
+                    <a href="#" class="nav-icon-link"><i class="bi bi-search"></i></a>
+
+                    <!-- User Dropdown -->
+                    @if (Context.Session.GetString("TaiKhoanId") != null)
+                    {
+                        <div class="dropdown">
+                            <a class="nav-icon-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown">
+                                <i class="bi bi-person-circle"></i>
+                            </a>
+                            <ul class="dropdown-menu dropdown-menu-end border-0 shadow-lg animate__animated animate__fadeIn">
+                                <li class="px-3 py-2 border-bottom">
+                                    <small class="text-muted">Xin chào,</small><br>
+                                    <strong>@Context.Session.GetString("UserName")</strong>
+                                </li>
+                                <li><a class="dropdown-item" asp-controller="TaiKhoans" asp-action="Index"><i class="bi bi-person me-2"></i>Hồ sơ</a></li>
+                                <li><a class="dropdown-item" asp-controller="DonHang" asp-action="Index"><i class="bi bi-box-seam me-2"></i>Đơn hàng</a></li>
+                                    <li>
+                                        <a class="dropdown-item" asp-controller="YeuThiches" asp-action="Index">
+                                            <i class="bi bi-heart-fill me-2"></i>Yêu Thích
+                                        </a>
+                                    </li>
+
+                                @if (Context.Session.GetString("VaiTro") == "Admin")
+                                {
+                                   <li>
+                                        <a class="dropdown-item" 
+                                            asp-controller="Admin" asp-action="Index">
+                                            <i class="bi bi-person-gear me-2"></i>Quản lý Admin
+                                        </a>
+                                    </li>
+
+                                    <li>
+                                        <a class="dropdown-item" 
+                                            asp-controller="ThongKe" asp-action="Index">
+                                            <i class="bi bi-graph-up me-2"></i>Thống kê
+                                        </a>
+                                    </li>
+
+                                    <li>
+                                        <a class="dropdown-item" 
+                                           asp-controller="NhapKho" asp-action="Index">
+                                            <i class="bi bi-box-arrow-in-down me-2"></i>Nhập hàng
+                                        </a>
+                                    </li>
+
+                                }
+                                <li><hr class="dropdown-divider"></li>
+                                <li><a class="dropdown-item text-danger" asp-controller="Account" asp-action="Logout"><i class="bi bi-box-arrow-right me-2"></i>Đăng xuất</a></li>
+                            </ul>
+                        </div>
+                    }
+                    else
+                    {
+                        <a asp-controller="Account" asp-action="Login" class="nav-icon-link" title="Đăng nhập"><i class="bi bi-person"></i></a>
+                    }
+
+                    <!-- Cart -->
+                    <a asp-controller="GioHang" asp-action="Index" class="nav-icon-link position-relative">
+                        <i class="bi bi-bag"></i>
+                        <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-gold text-dark" id="cartCount">
+                            @ViewBag.CartCount
+                        </span>
+                    </a>
+                </div>
+            </div>
+        </nav>
+    </header>
+
+    <!-- 4. MOBILE MENU (Offcanvas) -->
+    <div class="offcanvas offcanvas-start" tabindex="-1" id="offcanvasNavbar">
+        <div class="offcanvas-header bg-black text-white">
+            <h5 class="offcanvas-title font-cinzel text-gold">An Giang Food</h5>
+            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="offcanvas"></button>
+        </div>
+        <div class="offcanvas-body">
+            <ul class="navbar-nav justify-content-end flex-grow-1 pe-3 gap-3">
+                <li class="nav-item"><a class="nav-link text-dark fw-bold" asp-controller="Home" asp-action="Index">Trang Chủ</a></li>
+                <li class="nav-item"><a class="nav-link text-dark" asp-controller="SanPhams" asp-action="Index">Sản Phẩm</a></li>
+                <li class="nav-item"><a class="nav-link text-danger fw-bold" asp-controller="KhuyenMais" asp-action="Index">Flash Sale</a></li>
+                <!-- Mobile Auth -->
+                @if (Context.Session.GetString("TaiKhoanId") == null)
+                {
+                    <li class="nav-item border-top pt-3 mt-3">
+                        <a asp-controller="Account" asp-action="Login" class="btn btn-dark w-100 mb-2">Đăng Nhập</a>
+                        <a asp-controller="Account" asp-action="Register" class="btn btn-outline-dark w-100">Đăng Ký</a>
+                    </li>
+                }
+                else
+                {
+                    <li class="nav-item border-top pt-3 mt-3">
+                        <a asp-controller="Account" asp-action="Logout" class="btn btn-outline-danger w-100">Đăng Xuất</a>
+                    </li>
+                }
+            </ul>
+        </div>
+    </div>
+
+    <!-- 5. BODY CONTENT -->
+    <div class="container-fluid p-0">
+        <main role="main">
+            @RenderBody()
+        </main>
+    </div>
+
+    <!-- 6. FOOTER (Luxury Dark) -->
+    <footer class="bg-black text-white pt-5 pb-3 mt-auto">
+        <div class="container">
+            <div class="row g-5">
+                <div class="col-lg-4 col-md-6">
+                    <h3 class="font-cinzel text-gold mb-4">An Giang Food</h3>
+                    <p class="text-white-50 mb-4">Tinh hoa đặc sản vùng Bảy Núi - An Giang. Mang hương vị thốt nốt ngọt ngào đến mọi nhà.</p>
+                    <div class="contact-info text-white-50">
+                        <p class="mb-2"><i class="fas fa-map-marker-alt text-gold me-2"></i>Tịnh Biên, An Giang</p>
+                        <p class="mb-2"><i class="fas fa-phone text-gold me-2"></i>0123 456 789</p>
+                        <p><i class="fas fa-envelope text-gold me-2"></i>cskh@angiangfood.com</p>
+                    </div>
+                </div>
+                <div class="col-lg-2 col-md-6">
+                    <h5 class="text-white font-playfair fw-bold mb-4">Khám Phá</h5>
+                    <ul class="list-unstyled footer-links">
+                        <li><a href="/SanPhams">Đường Thốt Nốt</a></li>
+                        <li><a href="/SanPhams">Bánh & Đồ Ngọt</a></li>
+                        <li><a href="/KhuyenMais">Khuyến Mãi</a></li>
+                        <li><a href="/BaiBaos">Tạp Chí</a></li>
+                    </ul>
+                </div>
+                <div class="col-lg-2 col-md-6">
+                    <h5 class="text-white font-playfair fw-bold mb-4">Hỗ Trợ</h5>
+                    <ul class="list-unstyled footer-links">
+                        <li><a href="#">Chính sách bảo hành</a></li>
+                        <li><a href="#">Chính sách đổi trả</a></li>
+                        <li><a href="#">Hướng dẫn mua hàng</a></li>
+                        <li><a href="#">Tra cứu đơn hàng</a></li>
+                    </ul>
+                </div>
+                <div class="col-lg-4 col-md-6">
+                    <h5 class="text-white font-playfair fw-bold mb-4">Chứng Nhận</h5>
+                    <div class="certificate-badge mb-4 cursor-pointer" data-bs-toggle="modal" data-bs-target="#certificateModal">
+                        <img src="~/images/certificate.png" alt="Certificate" class="img-fluid rounded bg-white p-1" style="width: 100px; opacity: 0.9;">
+                        <span class="ms-2 text-gold small">Đại lý ủy quyền chính hãng</span>
+                    </div>
+                    <h5 class="text-white font-playfair fw-bold mb-3">Kết Nối</h5>
+                    <div class="social-icons d-flex gap-3">
+                        <a href="#" class="social-btn"><i class="fab fa-facebook-f"></i></a>
+                        <a href="#" class="social-btn"><i class="fab fa-instagram"></i></a>
+                        <a href="#" class="social-btn"><i class="fab fa-youtube"></i></a>
+                    </div>
+                </div>
+            </div>
+            <hr class="border-secondary my-4">
+            <div class="text-center text-white-50 small">
+                &copy; 2026 An Giang Food. Tinh Hoa Đất An Giang.
+            </div>
+        </div>
+    </footer>
+
+    <!-- MODAL CHỨNG CHỈ -->
+    <div class="modal fade" id="certificateModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content bg-dark border-gold">
+                <div class="modal-body text-center p-4">
+                    <h4 class="text-gold font-playfair mb-3">Chứng Nhận Ủy Quyền</h4>
+                    <img src="~/images/certificate.png" class="img-fluid rounded shadow-lg mb-3">
+                    <p class="text-white-50">An Giang Food cam kết 100% đặc sản chính gốc An Giang.</p>
+                    <button type="button" class="btn btn-outline-gold btn-sm" data-bs-dismiss="modal">Đóng</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+
+    <!-- SCRIPT HIỆU ỨNG LOGO BAY + STICKY MENU -->
+    <script>
+        // Hiệu ứng Logo bay (FLIP Animation)
+        window.addEventListener("load", () => {
+            const splash = document.getElementById("splash-screen");
+            const splashLogo = document.getElementById("splash-logo");
+            const splashText = document.querySelector(".splash-text");
+            const finalLogo = document.getElementById("final-logo");
+            const body = document.body;
+
+            // Chờ 0.5s sau khi load trang xong
+            setTimeout(() => {
+                if (splashLogo && finalLogo) {
+                    // 1. Tính toán vị trí xuất phát và đích
+                    const splashRect = splashLogo.getBoundingClientRect();
+                    const finalRect = finalLogo.getBoundingClientRect();
+
+                    const deltaX = finalRect.left - splashRect.left;
+                    const deltaY = finalRect.top - splashRect.top;
+                    // Tính tỷ lệ thu nhỏ
+                    const scale = finalRect.width / splashRect.width;
+
+                    // 2. Ẩn chữ "An Giang Food" to
+                    splashText.style.opacity = "0";
+                    splashText.style.transform = "translateY(20px)";
+
+                    // 3. Bay Logo
+                    splashLogo.style.transform = `translate(${deltaX}px, ${deltaY}px) scale(${scale})`;
+
+                    // 4. Làm mờ nền trắng
+                    splash.style.backgroundColor = "rgba(255, 255, 255, 0)";
+
+                    // 5. Kết thúc (Sau 0.8s khớp với CSS)
+                    setTimeout(() => {
+                        splash.style.display = "none";     // Ẩn màn hình chờ
+                        finalLogo.style.opacity = "1";     // Hiện logo thật trên menu
+                        body.classList.remove("hidden-scroll"); // Cho phép cuộn trang
+                    }, 800);
+                } else {
+                    // Fallback nếu không tìm thấy element
+                    if(splash) splash.style.display = "none";
+                    if(finalLogo) finalLogo.style.opacity = "1"; // FIX: Luôn hiện logo nếu không có splash
+                    body.classList.remove("hidden-scroll");
+                }
+            }, 500);
+        });
+
+        // Hiệu ứng Sticky Navbar (Kính mờ khi cuộn)
+        window.addEventListener("scroll", function () {
+            const navbar = document.getElementById("mainNav");
+            if (window.scrollY > 50) {
+                navbar.classList.add("scrolled-nav");
+            } else {
+                navbar.classList.remove("scrolled-nav");
+            }
+        });
+
+        // Cập nhật giỏ hàng
+        $(document).ready(function() {
+            $.get('/GioHang/GetCartCount', function (data) {
+                $('#cartCount').text(data.count);
+            }).fail(() => $('#cartCount').text('0'));
+        });
+    </script>
+
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

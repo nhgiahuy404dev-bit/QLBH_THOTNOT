@@ -1,0 +1,28 @@
+﻿@{
+    // Bạn có thể giữ nguyên Layout chính của bạn
+    ViewData["Title"] = "Tài Khoản Bị Vô Hiệu Hóa";
+    Layout = "~/Views/Shared/_Layout.cshtml"; // Dùng Layout chính
+}
+
+<div class="container my-5 text-center">
+    <div class="card shadow-lg p-5 mx-auto border-danger" style="max-width: 650px;">
+        <i class="fas fa-user-slash fa-6x text-danger mb-4"></i>
+        <h2 class="text-danger fw-bold mb-3">Tài Khoản Của Bạn Đã Bị KHÓA!</h2>
+        <p class="lead">
+            Rất tiếc, tài khoản của bạn hiện đang ở trạng thái **VÔ HIỆU HÓA**.
+        </p>
+        <p>
+            Bạn không thể đăng nhập hoặc thực hiện các giao dịch trên hệ thống.
+            Thông tin chi tiết đã được gửi đến email đăng ký của bạn.
+        </p>
+        <hr class="my-4">
+        <h5 class="text-secondary">Vui lòng liên hệ hỗ trợ:</h5>
+        <p class="mb-4">
+            Để kích hoạt lại tài khoản, bạn hãy gửi email hoặc gọi điện đến bộ phận Quản trị viên của chúng tôi.
+        </p>
+
+        <a href="/" class="btn btn-lg btn-primary rounded-pill mt-3">
+            <i class="fas fa-home me-2"></i> Quay về Trang Chủ
+        </a>
+    </div>
+</div>
